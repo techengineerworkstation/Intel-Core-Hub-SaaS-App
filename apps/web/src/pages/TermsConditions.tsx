@@ -3,6 +3,7 @@ import { ArrowLeftIcon, ShieldCheckIcon, DocumentTextIcon, ScaleIcon, LockClosed
 import { Link } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { Footer } from '../components/layout/Footer'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }
@@ -192,6 +193,7 @@ export const TermsConditions = () => {
           </section>
         </motion.div>
       </motion.div>
+      <Footer />
     </div>
   )
 }

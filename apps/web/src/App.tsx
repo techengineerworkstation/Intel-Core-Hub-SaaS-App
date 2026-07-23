@@ -17,6 +17,13 @@ import { PrivacyPolicy } from './pages/PrivacyPolicy'
 import { TermsConditions } from './pages/TermsConditions'
 import { AboutIntelCore } from './pages/AboutIntelCore'
 import { Contact } from './pages/Contact'
+import { Blog } from './pages/Blog'
+import { Careers } from './pages/Careers'
+import { Press } from './pages/Press'
+import { Integrations } from './pages/Integrations'
+import { APIDocs } from './pages/APIDocs'
+import { CookiePolicy } from './pages/CookiePolicy'
+import { Security } from './pages/Security'
 import { supabase } from './lib/supabase'
 import { ChatWidgets } from './components/ChatWidgets'
 
@@ -199,6 +206,13 @@ function PublicRoutes() {
       <Route path="/terms-conditions" element={<TermsConditions />} />
       <Route path="/about" element={<AboutIntelCore />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/careers" element={<Careers />} />
+      <Route path="/press" element={<Press />} />
+      <Route path="/integrations" element={<Integrations />} />
+      <Route path="/api-docs" element={<APIDocs />} />
+      <Route path="/cookie-policy" element={<CookiePolicy />} />
+      <Route path="/security" element={<Security />} />
       <Route path="/auth" element={<AuthForm />} />
       <Route path="/login" element={<AuthForm />} />
       <Route path="/signup" element={<AuthForm />} />

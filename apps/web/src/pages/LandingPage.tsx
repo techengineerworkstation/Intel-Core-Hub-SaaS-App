@@ -4,7 +4,7 @@ import { Button } from '../components/ui/Button'
 import { clsx } from 'clsx'
 import { Link } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
-import { ChatWidgets } from '../components/ChatWidgets'
+import { Footer } from '../components/layout/Footer'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }
@@ -348,66 +348,7 @@ export const LandingPage = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-metallic-900 text-white py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">IC</span>
-                </div>
-                <span className="font-bold text-xl">IntelCore</span>
-              </div>
-              <p className="text-metallic-400 text-sm">Enterprise Intelligence Platform</p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Product</h4>
-              <ul className="space-y-2 text-sm text-metallic-400">
-                <li><Link to="#features" className="hover:text-white transition-colors">Features</Link></li>
-                <li><Link to="#services" className="hover:text-white transition-colors">Services</Link></li>
-                <li><Link to="#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Integrations</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">API Docs</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Company</h4>
-              <ul className="space-y-2 text-sm text-metallic-400">
-                <li><Link to="#" className="hover:text-white transition-colors">About</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Blog</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Careers</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Press</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Contact</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-metallic-400">
-                <li><Link to="#" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Terms of Service</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Cookie Policy</Link></li>
-                <li><Link to="#" className="hover:text-white transition-colors">Security</Link></li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-metallic-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-metallic-400 text-sm">&copy; 2024 IntelCore. All rights reserved.</p>
-            <div className="flex items-center gap-6">
-              <Link to="/privacy-policy" className="text-metallic-400 hover:text-white transition-colors text-sm">Privacy Policy</Link>
-              <Link to="/terms-conditions" className="text-metallic-400 hover:text-white transition-colors text-sm">Terms of Service</Link>
-              <Link to="/about" className="text-metallic-400 hover:text-white transition-colors text-sm">About IntelCore</Link>
-              <Link to="/contact" className="text-metallic-400 hover:text-white transition-colors text-sm">Contact</Link>
-              <div className="flex items-center gap-6 border-l border-metallic-800 pl-6 ml-4">
-                <a href="#" className="text-metallic-400 hover:text-white transition-colors">Twitter</a>
-                <a href="#" className="text-metallic-400 hover:text-white transition-colors">LinkedIn</a>
-                <a href="#" className="text-metallic-400 hover:text-white transition-colors">GitHub</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
-      {/* Chat Widgets */}
-      <ChatWidgets />
+      <Footer />
     </div>
   )
 }
