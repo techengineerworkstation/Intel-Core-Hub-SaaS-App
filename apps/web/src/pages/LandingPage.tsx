@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import { Footer } from '../components/layout/Footer'
 
-const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }
+const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.03 } } }
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }
 
 const plans = [
@@ -100,9 +100,7 @@ export const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-lg">IC</span>
-              </div>
+              <img src="/intelcore-logo.svg" alt="IntelCore" className="w-10 h-10" />
               <span className="font-bold text-xl text-metallic-900">IntelCore</span>
             </div>
             <div className="hidden md:flex items-center gap-6">

@@ -1,12 +1,11 @@
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
-  <path d="M8 16V20M12 16V13M16 16V18M20 16V10M24 16V15" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M11 16L15 12" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
   <defs>
-    <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+    <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0C90E9"/>
       <stop offset="50%" stop-color="#015AA2"/>
       <stop offset="100%" stop-color="#0B416E"/>
     </linearGradient>
   </defs>
+  <rect width="32" height="32" rx="8" fill="url(#grad)"/>
+  <text x="16" y="22" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="white" letter-spacing="-1">IC</text>
 </svg>

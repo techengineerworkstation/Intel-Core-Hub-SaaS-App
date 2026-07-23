@@ -44,9 +44,7 @@ export const Footer = () => {
             {/* Brand Column */}
             <div className="lg:col-span-2">
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">IC</span>
-                </div>
+                <img src="/intelcore-logo.svg" alt="IntelCore" className="w-10 h-10" />
                 <span className="font-bold text-xl">IntelCore</span>
               </div>
               <p className="text-metallic-400 text-sm mb-6 max-w-sm">

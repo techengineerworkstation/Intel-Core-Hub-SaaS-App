@@ -73,9 +73,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="flex items-center gap-3 px-6 py-5 border-b border-metallic-100">
-        <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center">
-          <span className="text-white font-bold text-lg">IC</span>
-        </div>
+        <img src="/intelcore-logo.svg" alt="IntelCore" className="w-10 h-10" />
         <div className="flex-1">
           <h1 className="font-bold text-metallic-900 text-lg leading-tight">IntelCore</h1>
           <p className="text-xs text-metallic-500">Enterprise Intelligence</p>

@@ -19,7 +19,7 @@ import { EmployeeProductivityDashboard } from '../components/EmployeeProductivit
 import { useAppStore } from '../store/useAppStore'
 import { clsx } from 'clsx'
 
-const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }
+const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.03 } } }
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }
 
 const departments = ['All', 'Engineering', 'Sales', 'Marketing', 'HR', 'Finance', 'Operations', 'Design']

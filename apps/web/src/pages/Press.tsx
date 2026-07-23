@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { Footer } from '../components/layout/Footer'
 
-const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }
+const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.03 } } }
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }
 
 const pressReleases = [
@@ -82,9 +82,7 @@ export const Press = () => {
             {mediaAssets.map((asset, index) => (
               <Card key={index} className="hover:shadow-metallic-lg transition-shadow cursor-pointer">
                 <div className="p-5 text-center">
-                  <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center mx-auto mb-3">
-                    <span className="text-primary-600 font-bold text-lg">IC</span>
-                  </div>
+                    <img src="/intelcore-logo.svg" alt="IntelCore" className="w-12 h-12 mx-auto mb-3" />
                   <h3 className="font-semibold text-metallic-900 mb-1">{asset.label}</h3>
                   <p className="text-sm text-metallic-500">{asset.description}</p>
                 </div>

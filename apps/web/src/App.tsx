@@ -118,9 +118,7 @@ function ProtectedApp() {
           animate={{ opacity: 1, scale: 1 }}
           className="text-center"
         >
-          <div className="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-glow">
-            <span className="text-white font-bold text-2xl">IC</span>
-          </div>
+          <img src="/intelcore-logo.svg" alt="IntelCore" className="w-16 h-16 mx-auto mb-4 shadow-glow" />
           <div className="flex items-center gap-2 text-metallic-600">
             <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />

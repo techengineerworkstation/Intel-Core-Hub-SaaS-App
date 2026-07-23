@@ -62,9 +62,7 @@ export const AuthForm = ({ onAuthSuccess }: AuthFormProps) => {
       >
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl mb-4 shadow-glow">
-            <span className="text-white font-bold text-3xl">IC</span>
-          </div>
+          <img src="/intelcore-logo.svg" alt="IntelCore" className="w-20 h-20 mb-4 shadow-glow" />
           <h1 className="text-3xl font-bold text-metallic-900">IntelCore</h1>
           <p className="text-metallic-500 mt-1">Enterprise Intelligence SaaS</p>
         </div>
