@@ -1,11 +1,33 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0C90E9"/>
-      <stop offset="50%" stop-color="#015AA2"/>
-      <stop offset="100%" stop-color="#0B416E"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c90e9"/>
+      <stop offset="50%" stop-color="#015aa2"/>
+      <stop offset="100%" stop-color="#0b416e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c90e9" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.3"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="8" fill="url(#grad)"/>
-  <text x="16" y="22" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="18" fill="white" letter-spacing="-1">IC</text>
+  <!-- Background -->
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- Subtle grid pattern -->
+  <g opacity="0.08" stroke="white" stroke-width="0.5">
+    <line x1="32" y1="0" x2="32" y2="128"/>
+    <line x1="64" y1="0" x2="64" y2="128"/>
+    <line x1="96" y1="0" x2="96" y2="128"/>
+    <line x1="0" y1="32" x2="128" y2="32"/>
+    <line x1="0" y1="64" x2="128" y2="64"/>
+    <line x1="0" y1="96" x2="128" y2="96"/>
+  </g>
+  <!-- I letter -->
+  <rect x="36" y="32" width="8" height="64" rx="4" fill="white" opacity="0.95"/>
+  <rect x="30" y="28" width="20" height="8" rx="4" fill="white" opacity="0.95"/>
+  <rect x="30" y="92" width="20" height="8" rx="4" fill="white" opacity="0.95"/>
+  <!-- C letter -->
+  <path d="M72 32 C56 32 48 40 48 64 C48 88 56 96 72 96 L72 88 C62 88 56 82 56 64 C56 46 62 40 72 40 Z" fill="white" opacity="0.95"/>
+  <!-- Green dot (AI indicator) -->
+  <circle cx="104" cy="28" r="8" fill="#22c55e"/>
+  <circle cx="104" cy="28" r="4" fill="white" opacity="0.5"/>
 </svg>
