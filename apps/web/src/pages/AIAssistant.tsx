@@ -1,23 +1,22 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import {
   MicrophoneIcon,
   PaperAirplaneIcon,
   PhoneIcon,
   VideoCameraIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Badge } from '../components/ui/Badge'
+import { groqChatStream } from '../lib/groq'
 import { clsx } from 'clsx'
 
 const container = {
   hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.03 },
-  },
+  show: { opacity: 1, transition: { staggerChildren: 0.03 } },
 }
 
 const item = {
@@ -34,43 +33,18 @@ const channels = [
 ]
 
 const recentConversations = [
-  {
-    id: 1,
-    customer: 'Alice Johnson',
-    channel: 'web',
-    lastMessage: 'What services do you offer?',
-    time: '2 min ago',
-    sentiment: 'neutral',
-    status: 'active',
-  },
-  {
-    id: 2,
-    customer: 'Bob Williams',
-    channel: 'whatsapp',
-    lastMessage: 'Can I get a quote for mobile app?',
-    time: '15 min ago',
-    sentiment: 'positive',
-    status: 'active',
-  },
-  {
-    id: 3,
-    customer: 'Carol Davis',
-    channel: 'telegram',
-    lastMessage: 'How much does branding cost?',
-    time: '1 hour ago',
-    sentiment: 'neutral',
-    status: 'active',
-  },
-  {
-    id: 4,
-    customer: 'David Brown',
-    channel: 'voice',
-    lastMessage: 'Call about vulnerability assessment',
-    time: '2 hours ago',
-    sentiment: 'positive',
-    status: 'closed',
-  },
+  { id: 1, customer: 'Alice Johnson', channel: 'web', lastMessage: 'What services do you offer?', time: '2 min ago', sentiment: 'neutral', status: 'active' },
+  { id: 2, customer: 'Bob Williams', channel: 'whatsapp', lastMessage: 'Can I get a quote for mobile app?', time: '15 min ago', sentiment: 'positive', status: 'active' },
+  { id: 3, customer: 'Carol Davis', channel: 'telegram', lastMessage: 'How much does branding cost?', time: '1 hour ago', sentiment: 'neutral', status: 'active' },
+  { id: 4, customer: 'David Brown', channel: 'voice', lastMessage: 'Call about vulnerability assessment', time: '2 hours ago', sentiment: 'positive', status: 'closed' },
 ]
+
+interface Message {
+  id: number
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: Date
+}
 
 const suggestedResponses = [
   'Tell me about your services',
@@ -81,8 +55,89 @@ const suggestedResponses = [
 
 export const AIAssistant = () => {
   const [selectedConversation, setSelectedConversation] = useState(recentConversations[0])
-  const [message, setMessage] = useState('')
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 1,
+      role: 'assistant',
+      content: "Hello! I'm your AI assistant. How can I help you today? I can answer questions about our services, pricing, or help you get started with IntelCore.",
+      timestamp: new Date(),
+    },
+  ])
+  const [inputMessage, setInputMessage] = useState('')
+  const [isStreaming, setIsStreaming] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const streamingIdRef = useRef<number>(0)
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
+  const handleSend = async () => {
+    if (!inputMessage.trim() || isStreaming) return
+
+    const userMsg: Message = {
+      id: Date.now(),
+      role: 'user',
+      content: inputMessage.trim(),
+      timestamp: new Date(),
+    }
+    setMessages((prev) => [...prev, userMsg])
+    setInputMessage('')
+    setIsStreaming(true)
+
+    const assistantId = ++streamingIdRef.current
+    let assistantContent = ''
+
+    // Add placeholder for streaming response
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: assistantId,
+        role: 'assistant',
+        content: '',
+        timestamp: new Date(),
+      },
+    ])
+
+    try {
+      const history = messages.map((m) => ({
+        role: m.role as 'user' | 'assistant',
+        content: m.content,
+      }))
+
+      await groqChatStream(
+        userMsg.content,
+        history,
+        (chunk) => {
+          assistantContent += chunk
+          setMessages((prev) =>
+            prev.map((m) => (m.id === assistantId ? { ...m, content: assistantContent } : m)),
+          )
+        },
+        (fullText) => {
+          assistantContent = fullText
+        },
+      )
+    } catch {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? { ...m, content: "I apologize — I'm having trouble connecting right now. Please try again in a moment." }
+            : m,
+        ),
+      )
+    } finally {
+      setIsStreaming(false)
+    }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      handleSend()
+    }
+  }
 
   const sentimentColors = {
     positive: 'text-success-500',
@@ -91,19 +146,12 @@ export const AIAssistant = () => {
   }
 
   return (
-    <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="space-y-6"
-    >
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Header */}
       <motion.div variants={item} className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-metallic-900">AI Assistant</h1>
-          <p className="text-metallic-500 mt-1">
-            Manage your AI-powered chat and voice agents.
-          </p>
+          <p className="text-metallic-500 mt-1">Manage your AI-powered chat and voice agents.</p>
         </div>
         <Button>
           <MicrophoneIcon className="w-5 h-5 mr-2" />
@@ -115,11 +163,7 @@ export const AIAssistant = () => {
       <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {channels.map((channel) => (
           <Card key={channel.id} hover className="text-center">
-            <Badge
-              variant={channel.status === 'active' ? 'success' : 'warning'}
-              dot
-              className="mb-2"
-            >
+            <Badge variant={channel.status === 'active' ? 'success' : 'warning'} dot className="mb-2">
               {channel.status}
             </Badge>
             <p className="text-2xl font-bold text-metallic-900">{channel.conversations}</p>
@@ -140,9 +184,7 @@ export const AIAssistant = () => {
                 onClick={() => setSelectedConversation(conv)}
                 className={clsx(
                   'p-3 rounded-xl cursor-pointer transition-all',
-                  selectedConversation?.id === conv.id
-                    ? 'bg-primary-50 border border-primary-200'
-                    : 'hover:bg-metallic-50'
+                  selectedConversation?.id === conv.id ? 'bg-primary-50 border border-primary-200' : 'hover:bg-metallic-50',
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -158,9 +200,7 @@ export const AIAssistant = () => {
                     </div>
                     <p className="text-sm text-metallic-500 truncate mt-0.5">{conv.lastMessage}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="info" size="sm">
-                        {conv.channel}
-                      </Badge>
+                      <Badge variant="info" size="sm">{conv.channel}</Badge>
                       <span className={clsx('text-xs', sentimentColors[conv.sentiment as keyof typeof sentimentColors])}>
                         {conv.sentiment}
                       </span>
@@ -199,36 +239,29 @@ export const AIAssistant = () => {
 
           {/* Messages */}
           <div className="flex-1 p-4 space-y-4 min-h-[400px] max-h-[500px] overflow-y-auto">
-            <div className="flex gap-3">
-              <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <span className="text-primary-600 font-semibold text-xs">AI</span>
+            {messages.map((msg) => (
+              <div key={msg.id} className={clsx('flex gap-3', msg.role === 'user' && 'justify-end')}>
+                {msg.role === 'assistant' && (
+                  <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <SparklesIcon className="w-4 h-4 text-primary-600" />
+                  </div>
+                )}
+                <div
+                  className={clsx(
+                    'rounded-2xl p-4 max-w-md',
+                    msg.role === 'assistant' ? 'bg-metallic-100 rounded-tl-none' : 'bg-primary-500 text-white rounded-tr-none',
+                  )}
+                >
+                  <p className={clsx('whitespace-pre-wrap', msg.role === 'assistant' ? 'text-metallic-700' : 'text-white')}>
+                    {msg.content}
+                    {isStreaming && msg.id === messages[messages.length - 1]?.id && msg.role === 'assistant' && (
+                      <span className="inline-block w-2 h-4 bg-primary-500 ml-1 animate-pulse" />
+                    )}
+                  </p>
+                </div>
               </div>
-              <div className="bg-metallic-100 rounded-2xl rounded-tl-none p-4 max-w-md">
-                <p className="text-metallic-700">
-                  Hello! I'm your AI assistant. How can I help you today?
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-3 justify-end">
-              <div className="bg-primary-500 text-white rounded-2xl rounded-tr-none p-4 max-w-md">
-                <p>{selectedConversation?.lastMessage}</p>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <span className="text-primary-600 font-semibold text-xs">AI</span>
-              </div>
-              <div className="bg-metallic-100 rounded-2xl rounded-tl-none p-4 max-w-md">
-                <p className="text-metallic-700">
-                  We offer a comprehensive suite of services including Enterprise Intelligence,
-                  Web Design, Marketing Automation, AI Chat & Voice Agents, CRM, Branding,
-                  Vulnerability Assessment, Mobile App Development, and Google Maps Visibility.
-                  Would you like to know more about any specific service?
-                </p>
-              </div>
-            </div>
+            ))}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Suggested Responses */}
@@ -237,7 +270,7 @@ export const AIAssistant = () => {
               {suggestedResponses.map((response, index) => (
                 <button
                   key={index}
-                  onClick={() => setMessage(response)}
+                  onClick={() => setInputMessage(response)}
                   className="flex-shrink-0 px-3 py-1.5 bg-metallic-100 hover:bg-primary-100 text-sm text-metallic-600 hover:text-primary-600 rounded-full transition-colors"
                 >
                   {response}
@@ -258,12 +291,14 @@ export const AIAssistant = () => {
                 <MicrophoneIcon className="w-5 h-5" />
               </Button>
               <Input
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Type your message..."
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={isStreaming ? 'AI is responding...' : 'Type your message...'}
                 className="flex-1"
+                disabled={isStreaming}
               />
-              <Button size="sm">
+              <Button size="sm" onClick={handleSend} disabled={isStreaming || !inputMessage.trim()}>
                 <PaperAirplaneIcon className="w-5 h-5" />
               </Button>
             </div>
