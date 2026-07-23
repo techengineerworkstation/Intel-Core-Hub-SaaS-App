@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  ChatBubbleLeftRightIcon,
   MicrophoneIcon,
   PaperAirplaneIcon,
   PhoneIcon,
@@ -11,7 +10,6 @@ import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Badge } from '../components/ui/Badge'
-import { useAppStore } from '../store/useAppStore'
 import { clsx } from 'clsx'
 
 const container = {

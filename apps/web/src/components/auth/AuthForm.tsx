@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { clsx } from 'clsx'
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline'
-import { Button } from '../components/ui/Button'
-import { Input } from '../components/ui/Input'
-import { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } from '../lib/supabase'
+import { Button } from '../ui/Button'
+import { Input } from '../ui/Input'
+import { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } from '../../lib/supabase'
 
 interface AuthFormProps {
   onAuthSuccess?: () => void

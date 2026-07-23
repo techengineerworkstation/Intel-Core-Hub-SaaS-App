@@ -34,12 +34,10 @@ export const Modal = ({ isOpen, onClose, title, size = 'md', children }: ModalPr
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className={clsx(
-              'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full p-4 z-50',
-              sizes[size]
-            )}
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-[90vw] max-h-[90vh] overflow-y-auto p-4"
+            style={{ maxWidth: size === 'sm' ? '400px' : size === 'md' ? '500px' : size === 'lg' ? '700px' : '900px' }}
           >
-            <div className="bg-white rounded-2xl shadow-metallic-xl overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-metallic-xl overflow-hidden mx-auto">
               {title && (
                 <div className="flex items-center justify-between px-6 py-4 border-b border-metallic-100">
                   <h2 className="text-lg font-semibold text-metallic-900">{title}</h2>

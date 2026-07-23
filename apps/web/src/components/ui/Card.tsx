@@ -1,11 +1,12 @@
-import { HTMLAttributes, forwardRef } from 'react'
+import { forwardRef, ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { motion } from 'framer-motion'
+import { motion, HTMLMotionProps } from 'framer-motion'
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+interface CardProps extends Omit<HTMLMotionProps<'div'>, 'ref'> {
   variant?: 'default' | 'glass' | 'gradient' | 'outlined'
   hover?: boolean
   padding?: 'sm' | 'md' | 'lg'
+  children?: ReactNode
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
@@ -22,7 +23,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
   ) => {
     const variants = {
       default: 'bg-white shadow-metallic border border-metallic-100',
-      glass: 'glass shadow-glass',
+      glass: 'bg-white/80 backdrop-blur-xl shadow-glass border border-white/30',
       gradient: 'bg-gradient-to-br from-primary-50 to-white border border-primary-100',
       outlined: 'bg-white border-2 border-metallic-200',
     }
@@ -44,7 +45,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           hover && 'cursor-pointer hover:shadow-metallic-lg',
           className
         )}
-        {...props}
+        {...(props as any)}
       >
         {children}
       </motion.div>

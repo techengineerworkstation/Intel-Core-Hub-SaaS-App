@@ -86,6 +86,7 @@ export default {
         'metallic-lg': '0 10px 15px -3px rgba(12, 144, 233, 0.1), 0 4px 6px -2px rgba(12, 144, 233, 0.05)',
         'metallic-xl': '0 20px 25px -5px rgba(12, 144, 233, 0.1), 0 10px 10px -5px rgba(12, 144, 233, 0.04)',
         'glow': '0 0 20px rgba(12, 144, 233, 0.3)',
+        'glass': '0 8px 32px 0 rgba(12, 144, 233, 0.1)',
       },
     },
   },

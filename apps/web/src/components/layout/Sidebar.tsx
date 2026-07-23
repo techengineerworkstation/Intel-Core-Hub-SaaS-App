@@ -5,7 +5,6 @@ import {
   HomeIcon,
   Cog6ToothIcon,
   ChartBarIcon,
-  BuildingOffice2Icon,
   EnvelopeIcon,
   ChatBubbleLeftEllipsisIcon,
   UserGroupIcon,
@@ -16,6 +15,7 @@ import {
   Bars3Icon,
   XMarkIcon,
   ArrowRightOnRectangleIcon,
+  UsersIcon,
 } from '@heroicons/react/24/outline'
 import { useAppStore } from '../../store/useAppStore'
 import type { ServiceType } from '../../types/database'
@@ -37,6 +37,7 @@ const services: { name: string; type: ServiceType; icon: any }[] = [
   { name: 'Marketing', type: 'marketing', icon: EnvelopeIcon },
   { name: 'AI Assistant', type: 'ai_assistant', icon: ChatBubbleLeftEllipsisIcon },
   { name: 'CRM', type: 'crm', icon: UserGroupIcon },
+  { name: 'Employee Performance', type: 'employee_performance', icon: UsersIcon },
   { name: 'Branding', type: 'branding', icon: PaintBrushIcon },
   { name: 'Vulnerability Assessment', type: 'vulnerability_assessment', icon: ShieldCheckIcon },
   { name: 'Mobile App Dev', type: 'mobile_app', icon: DevicePhoneMobileIcon },

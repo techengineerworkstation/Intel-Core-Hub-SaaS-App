@@ -16,6 +16,7 @@ import type {
   VulnerabilityAssessment,
   MobileApp,
   GoogleMapsListing,
+  EmployeeMetric,
   ServiceType,
 } from '../types/database'
 
@@ -24,6 +25,11 @@ interface AppState {
   user: User | null
   isAuthenticated: boolean
   isLoading: boolean
+
+  // Subscription state
+  hasActiveSubscription: boolean
+  subscriptionPlan: 'starter' | 'pro' | 'enterprise' | null
+  subscriptionStatus: 'active' | 'past_due' | 'canceled' | 'trialing' | null
 
   // Core data state
   kpiMetrics: KPIMetric[]
@@ -70,6 +76,10 @@ interface AppState {
   googleMapsListings: GoogleMapsListing[]
   activeListing: GoogleMapsListing | null
 
+  // Employee Metrics state
+  employeeMetrics: EmployeeMetric[]
+  activeEmployeeMetric: EmployeeMetric | null
+
   // UI state
   sidebarOpen: boolean
   theme: 'light' | 'dark'
@@ -79,6 +89,7 @@ interface AppState {
   // Actions - Auth
   setUser: (user: User | null) => void
   setLoading: (loading: boolean) => void
+  setSubscription: (hasActiveSubscription: boolean, subscriptionPlan: 'starter' | 'pro' | 'enterprise' | null, subscriptionStatus: 'active' | 'past_due' | 'canceled' | 'trialing' | null) => void
   logout: () => void
 
   // Actions - Core
@@ -143,6 +154,13 @@ interface AppState {
   setActiveListing: (listing: GoogleMapsListing | null) => void
   addGoogleMapsListing: (listing: GoogleMapsListing) => void
 
+  // Actions - Employee Metrics
+  setEmployeeMetrics: (metrics: EmployeeMetric[]) => void
+  setActiveEmployeeMetric: (metric: EmployeeMetric | null) => void
+  addEmployeeMetric: (metric: EmployeeMetric) => void
+  updateEmployeeMetric: (id: string, updates: Partial<EmployeeMetric>) => void
+  removeEmployeeMetric: (id: string) => void
+
   // Actions - UI
   toggleSidebar: () => void
   setTheme: (theme: 'light' | 'dark') => void
@@ -155,6 +173,11 @@ export const useAppStore = create<AppState>((set) => ({
   user: null,
   isAuthenticated: false,
   isLoading: true,
+
+  // Initial subscription state
+  hasActiveSubscription: false,
+  subscriptionPlan: null,
+  subscriptionStatus: null,
 
   // Initial core state
   kpiMetrics: [],
@@ -201,6 +224,10 @@ export const useAppStore = create<AppState>((set) => ({
   googleMapsListings: [],
   activeListing: null,
 
+  // Initial Employee Metrics state
+  employeeMetrics: [],
+  activeEmployeeMetric: null,
+
   // Initial UI state
   sidebarOpen: true,
   theme: 'light',
@@ -210,6 +237,8 @@ export const useAppStore = create<AppState>((set) => ({
   // Auth actions
   setUser: (user) => set({ user, isAuthenticated: !!user }),
   setLoading: (isLoading) => set({ isLoading }),
+  setSubscription: (hasActiveSubscription, subscriptionPlan, subscriptionStatus) =>
+    set({ hasActiveSubscription, subscriptionPlan, subscriptionStatus }),
   logout: () =>
     set({
       user: null,
@@ -345,6 +374,22 @@ export const useAppStore = create<AppState>((set) => ({
   addGoogleMapsListing: (listing) =>
     set((state) => ({
       googleMapsListings: [...state.googleMapsListings, listing],
+    })),
+
+  // Employee Metrics actions
+  setEmployeeMetrics: (employeeMetrics) => set({ employeeMetrics }),
+  setActiveEmployeeMetric: (activeEmployeeMetric) => set({ activeEmployeeMetric }),
+  addEmployeeMetric: (metric) =>
+    set((state) => ({
+      employeeMetrics: [...state.employeeMetrics, metric],
+    })),
+  updateEmployeeMetric: (id, updates) =>
+    set((state) => ({
+      employeeMetrics: state.employeeMetrics.map((m) => (m.id === id ? { ...m, ...updates } : m)),
+    })),
+  removeEmployeeMetric: (id) =>
+    set((state) => ({
+      employeeMetrics: state.employeeMetrics.filter((m) => m.id !== id),
     })),
 
   // UI actions

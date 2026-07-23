@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAppStore } from './store/useAppStore'
 import { AuthForm } from './components/auth/AuthForm'
 import { Sidebar } from './components/layout/Sidebar'
@@ -10,10 +11,37 @@ import { AIAssistant } from './pages/AIAssistant'
 import { CRM } from './pages/CRM'
 import { VulnerabilityAssessment } from './pages/VulnerabilityAssessment'
 import { GoogleMaps } from './pages/GoogleMaps'
+import { LandingPage } from './pages/LandingPage'
+import { EmployeePerformance } from './pages/EmployeePerformance'
+import { PrivacyPolicy } from './pages/PrivacyPolicy'
+import { TermsConditions } from './pages/TermsConditions'
+import { AboutIntelCore } from './pages/AboutIntelCore'
+import { Contact } from './pages/Contact'
 import { supabase } from './lib/supabase'
+import { ChatWidgets } from './components/ChatWidgets'
 
-function App() {
-  const { isAuthenticated, isLoading, setUser, setLoading, activeView, activeServiceType } = useAppStore()
+// Admin emails that bypass subscription gate
+const ADMIN_EMAILS = [
+  'appsprograms123@gmail.com',
+  // Add other admin emails here
+]
+
+function isAdminUser(email: string): boolean {
+  return ADMIN_EMAILS.includes(email.toLowerCase())
+}
+
+function ProtectedApp() {
+  const {
+    isAuthenticated,
+    isLoading,
+    hasActiveSubscription,
+    user,
+    setUser,
+    setLoading,
+    setSubscription,
+    activeView,
+    activeServiceType,
+  } = useAppStore()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -35,6 +63,8 @@ function App() {
             created_at: session.user.created_at,
             updated_at: new Date().toISOString(),
           })
+          // Set default subscription status
+          setSubscription(false, 'starter', 'trialing')
         }
       } catch (error) {
         console.error('Session check error:', error)
@@ -47,7 +77,7 @@ function App() {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      async (_event, session) => {
         if (session?.user) {
           setUser({
             id: session.user.id,
@@ -60,14 +90,16 @@ function App() {
             created_at: session.user.created_at,
             updated_at: new Date().toISOString(),
           })
+          setSubscription(false, 'starter', 'trialing')
         } else {
           setUser(null)
+          setSubscription(false, null, null)
         }
       }
     )
 
     return () => subscription.unsubscribe()
-  }, [setUser, setLoading])
+  }, [setUser, setLoading, setSubscription])
 
   if (!mounted) return null
 
@@ -94,8 +126,10 @@ function App() {
     )
   }
 
-  if (!isAuthenticated) {
-    return <AuthForm />
+  // Show landing page if not authenticated or (no active subscription AND not admin)
+  const isAdmin = user && isAdminUser(user.email)
+  if (!isAuthenticated || (!hasActiveSubscription && !isAdmin)) {
+    return <PublicRoutes />
   }
 
   const renderActiveView = () => {
@@ -111,6 +145,8 @@ function App() {
           return <VulnerabilityAssessment />
         case 'google_maps':
           return <GoogleMaps />
+        case 'employee_performance':
+          return <EmployeePerformance />
         case 'web_design':
         case 'branding':
         case 'mobile_app':
@@ -152,6 +188,40 @@ function App() {
         </AnimatePresence>
       </main>
     </div>
+  )
+}
+
+function PublicRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/terms-conditions" element={<TermsConditions />} />
+      <Route path="/about" element={<AboutIntelCore />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/auth" element={<AuthForm />} />
+      <Route path="/login" element={<AuthForm />} />
+      <Route path="/signup" element={<AuthForm />} />
+      <Route path="/chat-widgets" element={<ChatWidgets />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+function App() {
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) return null
+
+  return (
+    <BrowserRouter>
+      <ChatWidgets />
+      <ProtectedApp />
+    </BrowserRouter>
   )
 }
 

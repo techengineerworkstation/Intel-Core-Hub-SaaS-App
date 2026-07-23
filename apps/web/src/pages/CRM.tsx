@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  UserGroupIcon,
   PlusIcon,
   MagnifyingGlassIcon,
   EnvelopeIcon,
@@ -13,7 +12,6 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Badge } from '../components/ui/Badge'
 import { Modal } from '../components/ui/Modal'
-import { useAppStore } from '../store/useAppStore'
 import { clsx } from 'clsx'
 
 const container = {
@@ -95,10 +93,6 @@ export const CRM = () => {
   const [view, setView] = useState<'pipeline' | 'list'>('pipeline')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-
-  const getStageColor = (stageId: string) => {
-    return stages.find((s) => s.id === stageId)?.color || 'bg-metallic-100'
-  }
 
   return (
     <motion.div

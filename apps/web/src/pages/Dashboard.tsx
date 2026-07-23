@@ -170,7 +170,7 @@ export const Dashboard = () => {
 
       {/* KPI Cards */}
       <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi) => (
+        {(kpis as any[]).map((kpi) => (
           <Card key={kpi.id} hover>
             <div className="flex items-start justify-between">
               <div>

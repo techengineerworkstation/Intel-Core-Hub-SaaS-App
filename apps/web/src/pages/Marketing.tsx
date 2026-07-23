@@ -13,7 +13,6 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Badge } from '../components/ui/Badge'
 import { Modal } from '../components/ui/Modal'
-import { useAppStore } from '../store/useAppStore'
 import { clsx } from 'clsx'
 
 const container = {
@@ -249,7 +248,7 @@ export const Marketing = () => {
                 Connect Account
               </Button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 justify-center">
               {socialPlatforms.map((platform) => (
                 <div
                   key={platform.id}
@@ -296,7 +295,7 @@ export const Marketing = () => {
             <label className="block text-sm font-medium text-metallic-700 mb-2">
               Campaign Type
             </label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 justify-center">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}

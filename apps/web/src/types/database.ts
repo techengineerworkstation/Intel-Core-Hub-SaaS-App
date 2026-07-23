@@ -561,6 +561,80 @@ export type Database = {
           updated_at?: string
         }
       }
+      employee_metrics: {
+        Row: {
+          id: string
+          user_id: string
+          employee_id: string
+          employee_name: string
+          department: string
+          role: string
+          productivity_score: number
+          encouragement_score: number
+          performance_score: number
+          tasks_completed: number
+          tasks_assigned: number
+          hours_worked: number
+          overtime_hours: number
+          peer_recognitions: number
+          manager_feedback_score: number
+          training_hours: number
+          certifications_earned: number
+          attendance_rate: number
+          engagement_score: number
+          period_start: string
+          period_end: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          employee_id: string
+          employee_name: string
+          department: string
+          role: string
+          productivity_score: number
+          encouragement_score: number
+          performance_score: number
+          tasks_completed: number
+          tasks_assigned: number
+          hours_worked: number
+          overtime_hours: number
+          peer_recognitions: number
+          manager_feedback_score: number
+          training_hours: number
+          certifications_earned: number
+          attendance_rate: number
+          engagement_score: number
+          period_start: string
+          period_end: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          employee_id?: string
+          employee_name?: string
+          department?: string
+          role?: string
+          productivity_score?: number
+          encouragement_score?: number
+          performance_score?: number
+          tasks_completed?: number
+          tasks_assigned?: number
+          hours_worked?: number
+          overtime_hours?: number
+          peer_recognitions?: number
+          manager_feedback_score?: number
+          training_hours?: number
+          certifications_earned?: number
+          attendance_rate?: number
+          engagement_score?: number
+          period_start?: string
+          period_end?: string
+          updated_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never
@@ -606,6 +680,7 @@ export type ServiceType =
   | 'mobile_app'
   | 'google_maps'
   | 'enterprise_intelligence'
+  | 'employee_performance'
 
 export type UserRole = Database['public']['Enums']['user_role']
 export type UserPlan = Database['public']['Enums']['user_plan']
@@ -840,6 +915,32 @@ export interface GoogleMapsListing {
   updated_at: string
 }
 
+export interface EmployeeMetric {
+  id: string
+  user_id: string
+  employee_id: string
+  employee_name: string
+  department: string
+  role: string
+  productivity_score: number
+  encouragement_score: number
+  performance_score: number
+  tasks_completed: number
+  tasks_assigned: number
+  hours_worked: number
+  overtime_hours: number
+  peer_recognitions: number
+  manager_feedback_score: number
+  training_hours: number
+  certifications_earned: number
+  attendance_rate: number
+  engagement_score: number
+  period_start: string
+  period_end: string
+  created_at: string
+  updated_at: string
+}
+
 export interface ServiceConfig {
   web_design: {
     templates: string[]
@@ -890,5 +991,11 @@ export interface ServiceConfig {
     dataSources: DataSourceType[]
     kpiFramework: string
     reportingFrequency: 'daily' | 'weekly' | 'monthly'
+  }
+  employee_metrics: {
+    productivityTracking: boolean
+    timeTracking: boolean
+    goalSetting: boolean
+    performanceReviews: boolean
   }
 }
