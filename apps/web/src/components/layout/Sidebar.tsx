@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { clsx } from 'clsx'
+import { supabase } from '../../lib/supabase'
 import {
   HomeIcon,
   Cog6ToothIcon,
@@ -145,7 +146,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
             <p className="text-xs text-metallic-500 truncate">{user?.email}</p>
           </div>
           <button
-            onClick={logout}
+            onClick={async () => { await supabase.auth.signOut(); logout() }}
             className="p-2 text-metallic-400 hover:text-error-500 hover:bg-error-50 rounded-lg transition-colors"
             title="Sign out"
           >

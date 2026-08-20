@@ -29,7 +29,7 @@ import { ChatWidgets } from './components/ChatWidgets'
 
 // Admin emails that bypass subscription gate
 const ADMIN_EMAILS = [
-  'appsprograms123@gmail.com',
+  'ibe@coachandheal.store',
   // Add other admin emails here
 ]
 
@@ -214,6 +214,7 @@ function PublicRoutes() {
       <Route path="/auth" element={<AuthForm />} />
       <Route path="/login" element={<AuthForm />} />
       <Route path="/signup" element={<AuthForm />} />
+      <Route path="/auth/callback" element={<AuthForm />} />
       <Route path="/chat-widgets" element={<ChatWidgets />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

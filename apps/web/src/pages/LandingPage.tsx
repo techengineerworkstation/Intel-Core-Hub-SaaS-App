@@ -1,5 +1,5 @@
 import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -17,7 +17,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { Button } from '../components/ui/Button'
 import { clsx } from 'clsx'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import { Footer } from '../components/layout/Footer'
 
@@ -149,7 +149,7 @@ export const LandingPage = () => {
             </div>
             <div className="flex items-center gap-3">
               <Link to="/auth" className="text-sm font-medium text-metallic-600 hover:text-primary-600 transition-colors px-4 py-2">Sign In</Link>
-              <Button>Start Now</Button>
+              <Button onClick={() => window.location.href = '/auth'}>Start Now</Button>
             </div>
           </div>
         </div>
@@ -407,6 +407,15 @@ export const LandingPage = () => {
 }
 
 const DashboardRedirect = () => {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      navigate('/')
+    }, 2000)
+    return () => clearTimeout(timer)
+  }, [navigate])
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-metallic-50">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
