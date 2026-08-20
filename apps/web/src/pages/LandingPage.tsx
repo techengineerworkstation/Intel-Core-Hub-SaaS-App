@@ -19,6 +19,7 @@ import { Button } from '../components/ui/Button'
 import { clsx } from 'clsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
+import { supabase } from '../lib/supabase'
 import { Footer } from '../components/layout/Footer'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.06 } } }
@@ -118,14 +119,21 @@ function AnimatedSection({ children, className }: { children: React.ReactNode; c
 }
 
 export const LandingPage = () => {
-  const { hasActiveSubscription, setSubscription } = useAppStore()
+  const { hasActiveSubscription, isAuthenticated, setSubscription } = useAppStore()
 
   const handleSubscribe = (plan: string) => {
     if (plan === 'Enterprise') {
       window.open('mailto:sales@intelcorehub.sbs', '_blank')
+    } else if (!isAuthenticated) {
+      window.location.href = '/auth'
     } else {
       setSubscription(true, plan.toLowerCase() as 'starter' | 'pro' | 'enterprise', 'trialing')
     }
+  }
+
+  const handleGetStarted = () => {
+    setSubscription(false, null, null)
+    window.location.href = '/auth'
   }
 
   if (hasActiveSubscription) {
@@ -149,7 +157,7 @@ export const LandingPage = () => {
             </div>
             <div className="flex items-center gap-3">
               <Link to="/auth" className="text-sm font-medium text-metallic-600 hover:text-primary-600 transition-colors px-4 py-2">Sign In</Link>
-              <Button onClick={() => window.location.href = '/auth'}>Start Now</Button>
+              <Button onClick={handleGetStarted}>Start Now</Button>
             </div>
           </div>
         </div>
@@ -179,7 +187,7 @@ export const LandingPage = () => {
             </motion.p>
 
             <motion.div variants={item} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" className="w-full sm:w-auto px-8" onClick={() => setSubscription(true, 'pro', 'trialing')}>
+              <Button size="lg" className="w-full sm:w-auto px-8" onClick={() => handleSubscribe('Pro')}>
                 Start Free 14-Day Trial
                 <ArrowRightIcon className="w-5 h-5" />
               </Button>
@@ -386,7 +394,7 @@ export const LandingPage = () => {
                   Join 10,000+ companies using IntelCore to unify their data, automate marketing, and secure their future.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <Button size="lg" className="w-full sm:w-auto bg-white text-primary-600 hover:bg-primary-50 px-8" onClick={() => setSubscription(true, 'pro', 'trialing')}>
+                  <Button size="lg" className="w-full sm:w-auto bg-white text-primary-600 hover:bg-primary-50 px-8" onClick={() => handleSubscribe('Pro')}>
                     Start Free Trial
                     <ArrowRightIcon className="w-5 h-5" />
                   </Button>
@@ -410,10 +418,18 @@ const DashboardRedirect = () => {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigate('/')
-    }, 2000)
-    return () => clearTimeout(timer)
+    const checkSessionAndRedirect = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        navigate('/auth')
+        return
+      }
+      const timer = setTimeout(() => {
+        navigate('/')
+      }, 2000)
+      return () => clearTimeout(timer)
+    }
+    checkSessionAndRedirect()
   }, [navigate])
 
   return (
