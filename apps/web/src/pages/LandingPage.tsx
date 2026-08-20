@@ -120,12 +120,13 @@ function AnimatedSection({ children, className }: { children: React.ReactNode; c
 
 export const LandingPage = () => {
   const { hasActiveSubscription, isAuthenticated, setSubscription } = useAppStore()
+  const navigate = useNavigate()
 
   const handleSubscribe = (plan: string) => {
     if (plan === 'Enterprise') {
       window.open('mailto:sales@intelcorehub.sbs', '_blank')
     } else if (!isAuthenticated) {
-      window.location.href = '/auth'
+      navigate('/auth')
     } else {
       setSubscription(true, plan.toLowerCase() as 'starter' | 'pro' | 'enterprise', 'trialing')
     }
@@ -133,7 +134,7 @@ export const LandingPage = () => {
 
   const handleGetStarted = () => {
     setSubscription(false, null, null)
-    window.location.href = '/auth'
+    navigate('/auth')
   }
 
   if (hasActiveSubscription) {
