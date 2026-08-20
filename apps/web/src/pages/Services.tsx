@@ -47,11 +47,11 @@ const services: ServiceCard[] = [
   {
     type: 'enterprise_intelligence',
     name: 'Enterprise Intelligence',
-    description: 'AI-powered business performance intelligence and analytics platform.',
+    description: 'AI Assistance Engine Driven business performance intelligence and analytics platform.',
     icon: ChartBarIcon,
     features: [
       'Real-time KPI tracking',
-      'AI-powered insights',
+      'AI Assistance Engine Driven insights',
       'Automated reporting',
       'Data aggregation from multiple sources',
     ],
@@ -246,7 +246,7 @@ export const Services = () => {
                 className="w-full"
                 rightIcon={<ArrowRightIcon className="w-4 h-4" />}
               >
-                {isSubscribed ? 'Manage Service' : 'Get Started'}
+                {isSubscribed ? 'Manage Service' : 'Start Now'}
               </Button>
             </Card>
           )

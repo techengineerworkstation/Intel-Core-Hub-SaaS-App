@@ -219,7 +219,7 @@ export async function generateMarketingContent(
     return JSON.parse(response)
   } catch {
     if (action === 'subjects') {
-      return { subjectLines: ["Don't miss out — exclusive offer inside", "Your business deserves better tools", "Quick question about your growth goals", "New AI-powered features launched", "See how others are getting 3x results"] }
+      return { subjectLines: ["Don't miss out — exclusive offer inside", "Your business deserves better tools", "Quick question about your growth goals", "New AI Assistance Engine Driven features launched", "See how others are getting 3x results"] }
     }
     return { content: 'Check out our latest updates designed to help your business grow faster.', analysis: 'Campaign performance is above average. Consider A/B testing.' }
   }

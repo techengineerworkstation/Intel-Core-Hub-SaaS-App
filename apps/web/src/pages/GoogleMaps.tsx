@@ -62,7 +62,7 @@ const recentReviews = [
     id: 1,
     author: 'John D.',
     rating: 5,
-    text: 'Excellent AI-powered analytics platform. Helped us understand our business metrics better.',
+    text: 'Excellent AI Assistance Engine Driven analytics platform. Helped us understand our business metrics better.',
     time: '2 days ago',
     replied: true,
   },

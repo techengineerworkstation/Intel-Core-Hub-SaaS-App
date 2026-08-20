@@ -57,7 +57,7 @@ const plans = [
       'Google Maps Optimization',
       'Priority Support',
     ],
-    cta: 'Get Started',
+    cta: 'Start Now',
     popular: true,
   },
   {
@@ -82,7 +82,7 @@ const plans = [
 ]
 
 const features = [
-  { icon: ChartBarIcon, title: 'Enterprise Intelligence', desc: 'Real-time KPI tracking, AI-powered insights, and automated reporting from all your data sources.' },
+  { icon: ChartBarIcon, title: 'Enterprise Intelligence', desc: 'Real-time KPI tracking, AI Assistance Engine Driven insights, and automated reporting from all your data sources.' },
   { icon: GlobeAltIcon, title: 'Web Design & Development', desc: 'Custom responsive websites with SEO optimization, CMS integration, and performance tuning.' },
   { icon: Cog6ToothIcon, title: 'Marketing Automation', desc: 'Multi-channel campaigns across Email, WhatsApp, Telegram, and all social platforms.' },
   { icon: ChatBubbleLeftRightIcon, title: 'AI Chat & Voice Agent', desc: '24/7 intelligent conversational AI trained on your business capabilities and services.' },
@@ -149,7 +149,7 @@ export const LandingPage = () => {
             </div>
             <div className="flex items-center gap-3">
               <Link to="/auth" className="text-sm font-medium text-metallic-600 hover:text-primary-600 transition-colors px-4 py-2">Sign In</Link>
-              <Button>Get Started</Button>
+              <Button>Start Now</Button>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@ export const LandingPage = () => {
             </motion.h1>
 
             <motion.p variants={item} className="text-lg sm:text-xl text-metallic-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-              Unify your data, automate marketing, secure your assets, and scale with AI-powered insights.
+              Unify your data, automate marketing, secure your assets, and scale with AI Assistance Engine Driven insights.
               All in one platform built for modern enterprises.
             </motion.p>
 

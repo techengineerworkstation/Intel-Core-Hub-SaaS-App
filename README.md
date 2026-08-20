@@ -1,6 +1,6 @@
 # IntelCore Enterprise Intelligence SaaS
 
-AI-Powered Business Performance Intelligence and Enhancement Platform
+AI Assistance Engine Driven Business Performance Intelligence and Enhancement Platform
 
 ## Features
 

@@ -79,9 +79,9 @@ export const Marketing = () => {
       setAiResult(result)
     } catch {
       if (aiAction === 'subjects') {
-        setAiResult({ subjectLines: ["Don't miss out — exclusive offer inside", "Your business deserves better tools", "Quick question about your growth goals", "New AI-powered features launched", "See how others are getting 3x results"] })
+        setAiResult({ subjectLines: ["Don't miss out — exclusive offer inside", "Your business deserves better tools", "Quick question about your growth goals", "New AI Assistance Engine Driven features launched", "See how others are getting 3x results"] })
       } else if (aiAction === 'content') {
-        setAiResult({ content: 'Discover how IntelCore can transform your business with AI-powered analytics, automated marketing, and intelligent CRM — all in one platform.' })
+        setAiResult({ content: 'Discover how IntelCore can transform your business with AI Assistance Engine Driven analytics, automated marketing, and intelligent CRM — all in one platform.' })
       } else {
         setAiResult({ analysis: 'Your email campaigns are performing above industry average with a 71.7% open rate. Consider A/B testing subject lines and send times for further optimization. WhatsApp engagement is strong — consider expanding broadcast lists.' })
       }

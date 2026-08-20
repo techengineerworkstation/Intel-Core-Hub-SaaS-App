@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 
 const allServices = [
-  { id: 1, name: 'Enterprise Intelligence', description: 'AI-powered business performance intelligence and analytics.', icon: 'bar-chart', color: '#0c90e9', features: ['KPI tracking', 'AI insights', 'Automated reporting', 'Data aggregation'] },
+  { id: 1, name: 'Enterprise Intelligence', description: 'AI Assistance Engine Driven business performance intelligence and analytics.', icon: 'bar-chart', color: '#0c90e9', features: ['KPI tracking', 'AI insights', 'Automated reporting', 'Data aggregation'] },
   { id: 2, name: 'Web Design', description: 'Professional website design and development.', icon: 'globe', color: '#8b5cf6', features: ['Custom design', 'SEO optimization', 'CMS integration', 'Performance tuning'] },
   { id: 3, name: 'Marketing Automation', description: 'Multi-channel marketing across email, WhatsApp, and social.', icon: 'mail', color: '#22c55e', features: ['Email outreach', 'WhatsApp campaigns', 'Social media', 'AI content'] },
   { id: 4, name: 'AI Chat & Voice Agent', description: 'Intelligent conversational AI for your business.', icon: 'chatbubbles', color: '#3b82f6', features: ['24/7 support', 'Multi-channel', 'Voice assistance', 'Custom training'] },
@@ -31,7 +31,7 @@ export const ServicesScreen = ({ navigation }: any) => {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Services</Text>
-          <Text style={styles.subtitle}>9 integrated AI-powered solutions</Text>
+          <Text style={styles.subtitle}>9 integrated AI Assistance Engine Driven solutions</Text>
         </View>
 
         {/* Services Grid */}
@@ -70,7 +70,7 @@ export const ServicesScreen = ({ navigation }: any) => {
             </View>
 
             <TouchableOpacity style={[styles.getStartedButton, { backgroundColor: selectedData.color }]}>
-              <Text style={styles.getStartedText}>Get Started</Text>
+              <Text style={styles.getStartedText}>Start Now</Text>
               <Ionicons name="arrow-forward" size={18} color="white" />
             </TouchableOpacity>
           </View>

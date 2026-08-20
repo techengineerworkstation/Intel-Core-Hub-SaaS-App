@@ -151,7 +151,7 @@ export const AIAssistant = () => {
       <motion.div variants={item} className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-metallic-900">AI Assistant</h1>
-          <p className="text-metallic-500 mt-1">Manage your AI-powered chat and voice agents.</p>
+          <p className="text-metallic-500 mt-1">Manage your AI Assistance Engine Driven chat and voice agents.</p>
         </div>
         <Button>
           <MicrophoneIcon className="w-5 h-5 mr-2" />

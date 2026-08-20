@@ -45,7 +45,7 @@ export const TermsConditions = () => {
               2. Description of Service
             </h2>
             <p className="text-metallic-600 leading-relaxed mb-4">
-              IntelCore provides an AI-powered Enterprise Intelligence Platform that includes:
+              IntelCore provides an AI Assistance Engine Driven Enterprise Intelligence Platform that includes:
             </p>
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
               <li>Enterprise Intelligence & KPI Dashboards</li>

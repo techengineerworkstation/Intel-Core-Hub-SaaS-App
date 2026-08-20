@@ -67,7 +67,7 @@ export const MarketingScreen = ({ navigation }: any) => {
         setAiText(result.content || result.analysis || 'No result')
       }
     } catch {
-      setAiResult(['Don\'t miss out — exclusive offer inside', 'Your business deserves better tools', 'Quick question about your growth goals', 'New AI-powered features launched', 'See how others are getting 3x results'])
+      setAiResult(['Don\'t miss out — exclusive offer inside', 'Your business deserves better tools', 'Quick question about your growth goals', 'New AI Assistance Engine Driven features launched', 'See how others are getting 3x results'])
     } finally {
       setLoadingAI(false)
     }
