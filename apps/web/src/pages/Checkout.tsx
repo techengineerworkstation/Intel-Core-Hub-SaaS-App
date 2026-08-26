@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircleIcon, CreditCardIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 import { Button } from '../components/ui/Button'
@@ -115,6 +115,11 @@ export const Checkout = () => {
     }
   }
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    window.location.href = '/'
+  }
+
   if (success) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-primary-100">
@@ -142,6 +147,9 @@ export const Checkout = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-metallic-900 mb-2">Complete Your Subscription</h1>
           <p className="text-metallic-600">Choose your plan and enter payment details to get started</p>
+          <button onClick={handleLogout} className="mt-3 text-sm text-metallic-400 hover:text-metallic-600 underline">
+            Sign out and go back
+          </button>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">

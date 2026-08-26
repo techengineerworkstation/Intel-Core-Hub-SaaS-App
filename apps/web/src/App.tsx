@@ -167,11 +167,18 @@ function ProtectedApp() {
     )
   }
 
-  // Show landing page if not authenticated or (no active subscription AND not admin)
-  const isAdmin = user && isAdminUser(user.email)
-  if (!isAuthenticated || (!hasActiveSubscription && !isAdmin)) {
+  // Not authenticated → show landing page
+  if (!isAuthenticated) {
     return <PublicRoutes />
   }
+
+  // Authenticated but no subscription → force to checkout (paywall)
+  const isAdmin = user && isAdminUser(user.email)
+  if (!hasActiveSubscription && !isAdmin) {
+    return <Checkout />
+  }
+
+  // Authenticated with subscription OR admin → show dashboard
 
   const renderActiveView = () => {
     if (activeServiceType) {
