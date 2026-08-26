@@ -118,8 +118,13 @@ function AnimatedSection({ children, className }: { children: React.ReactNode; c
   )
 }
 
+const ADMIN_EMAILS = ['ibe@coachandheal.store']
+function isAdminUser(email: string): boolean {
+  return ADMIN_EMAILS.includes(email.toLowerCase())
+}
+
 export const LandingPage = () => {
-  const { hasActiveSubscription, isAuthenticated, setSubscription } = useAppStore()
+  const { hasActiveSubscription, isAuthenticated } = useAppStore()
   const navigate = useNavigate()
 
   const handleSubscribe = (plan: string) => {
@@ -128,12 +133,11 @@ export const LandingPage = () => {
     } else if (!isAuthenticated) {
       navigate('/auth')
     } else {
-      setSubscription(true, plan.toLowerCase() as 'starter' | 'pro' | 'enterprise', 'trialing')
+      navigate(`/checkout?plan=${plan.toLowerCase()}`)
     }
   }
 
   const handleGetStarted = () => {
-    setSubscription(false, null, null)
     navigate('/auth')
   }
 
@@ -417,6 +421,7 @@ export const LandingPage = () => {
 
 const DashboardRedirect = () => {
   const navigate = useNavigate()
+  const { user } = useAppStore()
 
   useEffect(() => {
     const checkSessionAndRedirect = async () => {
@@ -425,13 +430,29 @@ const DashboardRedirect = () => {
         navigate('/auth')
         return
       }
+
+      if (user && !isAdminUser(user.email)) {
+        const { data: sub } = await supabase
+          .from('subscriptions')
+          .select('id')
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .limit(1)
+          .maybeSingle()
+
+        if (!sub) {
+          navigate('/')
+          return
+        }
+      }
+
       const timer = setTimeout(() => {
         navigate('/')
       }, 2000)
       return () => clearTimeout(timer)
     }
     checkSessionAndRedirect()
-  }, [navigate])
+  }, [navigate, user])
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-metallic-50">

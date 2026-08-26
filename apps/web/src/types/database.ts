@@ -635,6 +635,41 @@ export type Database = {
           updated_at?: string
         }
       }
+      subscriptions: {
+        Row: {
+          id: string
+          user_id: string
+          plan: string
+          status: string
+          card_last4: string | null
+          card_brand: string | null
+          amount: number
+          currency: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          plan: string
+          status?: string
+          card_last4?: string | null
+          card_brand?: string | null
+          amount: number
+          currency?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          plan?: string
+          status?: string
+          card_last4?: string | null
+          card_brand?: string | null
+          amount?: number
+          currency?: string
+          updated_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never

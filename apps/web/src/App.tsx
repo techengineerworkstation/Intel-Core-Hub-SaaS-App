@@ -26,6 +26,7 @@ import { CookiePolicy } from './pages/CookiePolicy'
 import { Security } from './pages/Security'
 import { supabase } from './lib/supabase'
 import { ChatWidgets } from './components/ChatWidgets'
+import { Checkout } from './pages/Checkout'
 
 // Admin emails that bypass subscription gate
 const ADMIN_EMAILS = [
@@ -54,8 +55,7 @@ function ProtectedApp() {
   useEffect(() => {
     setMounted(true)
 
-    // Check for existing session
-    const checkSession = async () => {
+    const checkSessionAndSubscription = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession()
         if (session?.user) {
@@ -70,8 +70,26 @@ function ProtectedApp() {
             created_at: session.user.created_at,
             updated_at: new Date().toISOString(),
           })
-          // Set default subscription status
-          setSubscription(false, 'starter', 'trialing')
+
+          const isAdmin = isAdminUser(session.user.email || '')
+          if (isAdmin) {
+            setSubscription(true, 'pro', 'active')
+          } else {
+            const { data: sub } = await supabase
+              .from('subscriptions')
+              .select('plan, status')
+              .eq('user_id', session.user.id)
+              .eq('status', 'active')
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle() as { data: { plan: string; status: string } | null }
+
+            if (sub) {
+              setSubscription(true, sub.plan as 'starter' | 'pro' | 'enterprise', sub.status as 'active')
+            } else {
+              setSubscription(false, 'starter', 'trialing')
+            }
+          }
         }
       } catch (error) {
         console.error('Session check error:', error)
@@ -80,9 +98,8 @@ function ProtectedApp() {
       }
     }
 
-    checkSession()
+    checkSessionAndSubscription()
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         if (session?.user) {
@@ -97,7 +114,26 @@ function ProtectedApp() {
             created_at: session.user.created_at,
             updated_at: new Date().toISOString(),
           })
-          setSubscription(false, 'starter', 'trialing')
+
+          const isAdmin = isAdminUser(session.user.email || '')
+          if (isAdmin) {
+            setSubscription(true, 'pro', 'active')
+          } else {
+            const { data: sub } = await supabase
+              .from('subscriptions')
+              .select('plan, status')
+              .eq('user_id', session.user.id)
+              .eq('status', 'active')
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle() as { data: { plan: string; status: string } | null }
+
+            if (sub) {
+              setSubscription(true, sub.plan as 'starter' | 'pro' | 'enterprise', sub.status as 'active')
+            } else {
+              setSubscription(false, 'starter', 'trialing')
+            }
+          }
         } else {
           setUser(null)
           setSubscription(false, null, null)
@@ -215,6 +251,7 @@ function PublicRoutes() {
       <Route path="/login" element={<AuthForm />} />
       <Route path="/signup" element={<AuthForm />} />
       <Route path="/auth/callback" element={<AuthForm />} />
+      <Route path="/checkout" element={<Checkout />} />
       <Route path="/chat-widgets" element={<ChatWidgets />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
