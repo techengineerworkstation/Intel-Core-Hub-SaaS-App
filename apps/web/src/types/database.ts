@@ -641,10 +641,16 @@ export type Database = {
           user_id: string
           plan: string
           status: string
+          provider: string | null
+          subscription_id: string | null
+          customer_id: string | null
+          current_period_start: string | null
+          current_period_end: string | null
+          cancel_at_period_end: boolean | null
           card_last4: string | null
           card_brand: string | null
-          amount: number
-          currency: string
+          amount: number | null
+          currency: string | null
           created_at: string
           updated_at: string
         }
@@ -653,20 +659,32 @@ export type Database = {
           user_id: string
           plan: string
           status?: string
+          provider?: string | null
+          subscription_id?: string | null
+          customer_id?: string | null
+          current_period_start?: string | null
+          current_period_end?: string | null
+          cancel_at_period_end?: boolean | null
           card_last4?: string | null
           card_brand?: string | null
-          amount: number
-          currency?: string
+          amount?: number | null
+          currency?: string | null
           created_at?: string
           updated_at?: string
         }
         Update: {
           plan?: string
           status?: string
+          provider?: string | null
+          subscription_id?: string | null
+          customer_id?: string | null
+          current_period_start?: string | null
+          current_period_end?: string | null
+          cancel_at_period_end?: boolean | null
           card_last4?: string | null
           card_brand?: string | null
-          amount?: number
-          currency?: string
+          amount?: number | null
+          currency?: string | null
           updated_at?: string
         }
       }
