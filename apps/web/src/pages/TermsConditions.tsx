@@ -35,7 +35,7 @@ export const TermsConditions = () => {
               1. Acceptance of Terms
             </h2>
             <p className="text-metallic-600 leading-relaxed">
-              By accessing and using IntelCore Enterprise Intelligence SaaS ("the Platform"), you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
+              By accessing and using IntelCore Enterprise Intelligence SaaS ("the Hub"), you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
             </p>
           </section>
 
@@ -45,7 +45,7 @@ export const TermsConditions = () => {
               2. Description of Service
             </h2>
             <p className="text-metallic-600 leading-relaxed mb-4">
-              IntelCore provides an AI Assistance Engine Driven Enterprise Intelligence Platform that includes:
+              IntelCore provides an AI Assistance Engine Driven Enterprise Intelligence Hub that includes:
             </p>
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
               <li>Enterprise Intelligence & KPI Dashboards</li>
@@ -84,12 +84,12 @@ export const TermsConditions = () => {
             </h2>
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
               <li>Maintain confidentiality of account credentials</li>
-              <li>Use the Platform for lawful purposes only</li>
+              <li>Use the Hub for lawful purposes only</li>
               <li>Do not attempt to reverse engineer or extract source code</li>
               <li>Respect intellectual property rights</li>
-              <li>Do not use the Platform to transmit harmful code</li>
+              <li>Do not use the Hub to transmit harmful code</li>
               <li>Comply with all applicable laws and regulations</li>
-              <li>Do not scrape, crawl, or index the Platform without permission</li>
+              <li>Do not scrape, crawl, or index the Hub without permission</li>
             </ul>
           </section>
 
@@ -99,12 +99,12 @@ export const TermsConditions = () => {
               5. Intellectual Property
             </h2>
             <p className="text-metallic-600 leading-relaxed mb-4">
-              All content, features, and functionality of the Platform (excluding User Content) are owned by IntelCore and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws.
+              All content, features, and functionality of the Hub (excluding User Content) are owned by IntelCore and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws.
             </p>
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
-              <li>You retain ownership of your data and content uploaded to the Platform</li>
+              <li>You retain ownership of your data and content uploaded to the Hub</li>
               <li>You grant IntelCore a license to use your content solely to provide the Service</li>
-              <li>You may not reproduce, distribute, or create derivative works of the Platform</li>
+              <li>You may not reproduce, distribute, or create derivative works of the Hub</li>
               <li>All trademarks, logos, and brand names are property of IntelCore</li>
             </ul>
           </section>
@@ -147,7 +147,7 @@ export const TermsConditions = () => {
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
               <li>Either party may terminate this agreement with 30 days written notice</li>
               <li>We may suspend or terminate access immediately for material breach</li>
-              <li>Upon termination, you must cease all use of the Platform</li>
+              <li>Upon termination, you must cease all use of the Hub</li>
               <li>Data export available for 30 days post-termination</li>
               <li>Sections 5, 6, 7, and 9 survive termination</li>
             </ul>

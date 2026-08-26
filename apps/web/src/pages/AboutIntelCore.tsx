@@ -27,7 +27,7 @@ const team = [
 const milestones = [
   { year: '2020', title: 'Founded', desc: 'Started with a vision to democratize enterprise AI' },
   { year: '2021', title: 'Seed Round', desc: 'Raised $5M from top VCs to build core platform' },
-  { year: '2022', title: 'Product Launch', desc: 'Launched Enterprise Intelligence Platform v1.0' },
+  { year: '2022', title: 'Product Launch', desc: 'Launched Enterprise Intelligence Hub v1.0' },
   { year: '2023', title: 'Series A', desc: 'Raised $25M, expanded to 9 integrated services' },
   { year: '2024', title: 'Global Expansion', desc: '10,000+ customers across 50+ countries' },
 ]
@@ -210,7 +210,7 @@ export const AboutIntelCore = () => {
               <div className="w-16 h-16 bg-primary-100 rounded-xl flex items-center justify-center mx-auto mb-4">
                 <ChartBarIcon className="w-8 h-8 text-primary-600" />
               </div>
-              <h3 className="text-lg font-semibold text-metallic-900 mb-2">Best AI Platform 2024</h3>
+              <h3 className="text-lg font-semibold text-metallic-900 mb-2">Best AI Hub 2024</h3>
               <p className="text-metallic-600 text-sm">TechCrunch Awards</p>
             </motion.div>
           </motion.div>

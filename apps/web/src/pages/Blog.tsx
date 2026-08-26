@@ -17,7 +17,7 @@ const posts = [
     readTime: '5 min read',
   },
   {
-    title: 'Top 5 Security Best Practices for SaaS Platforms',
+    title: 'Top 5 Security Best Practices for SaaS Hubs',
     excerpt: 'From multi-factor authentication to encryption at rest, learn the essential security measures every SaaS platform should implement.',
     author: 'Security Team',
     date: 'Jan 10, 2026',

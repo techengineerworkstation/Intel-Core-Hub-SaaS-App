@@ -48,7 +48,7 @@ export const Footer = () => {
                 <span className="font-bold text-xl">IntelCore</span>
               </div>
               <p className="text-metallic-400 text-sm mb-6 max-w-sm">
-                Enterprise Intelligence Platform — AI Assistance Engine Driven solutions for modern businesses.
+                Enterprise Intelligence Hub — AI Assistance Engine Driven solutions for modern businesses.
               </p>
 
               {/* Contact Info */}

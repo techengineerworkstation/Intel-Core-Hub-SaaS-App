@@ -183,7 +183,7 @@ export const LandingPage = () => {
             <motion.h1 variants={item} className="text-5xl sm:text-6xl lg:text-7xl font-bold text-metallic-900 leading-[1.1] mb-8">
               Enterprise Intelligence
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-primary-700">Platform</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-primary-700">Hub</span>
             </motion.h1>
 
             <motion.p variants={item} className="text-lg sm:text-xl text-metallic-600 max-w-3xl mx-auto mb-12 leading-relaxed">

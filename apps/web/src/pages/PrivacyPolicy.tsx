@@ -35,7 +35,7 @@ export const PrivacyPolicy = () => {
               1. Introduction
             </h2>
             <p className="text-metallic-600 leading-relaxed">
-              IntelCore ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our Enterprise Intelligence Platform ("Platform").
+              IntelCore ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our Enterprise Intelligence Hub ("Hub").
             </p>
           </section>
 
@@ -73,7 +73,7 @@ export const PrivacyPolicy = () => {
               3. How We Use Your Information
             </h2>
             <ul className="list-disc list-inside space-y-3 text-metallic-600">
-              <li><strong>Provide Services:</strong> Deliver, maintain, and improve the Platform</li>
+              <li><strong>Provide Services:</strong> Deliver, maintain, and improve the Hub</li>
               <li><strong>Account Management:</strong> Create accounts, process payments, provide support</li>
               <li><strong>Personalization:</strong> Customize your experience and recommendations</li>
               <li><strong>Communication:</strong> Send updates, security alerts, marketing (with consent)</li>
@@ -153,7 +153,7 @@ export const PrivacyPolicy = () => {
               8. Cookies & Tracking
             </h2>
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
-              <li><strong>Essential:</strong> Required for Platform functionality (always active)</li>
+              <li><strong>Essential:</strong> Required for Hub functionality (always active)</li>
               <li><strong>Analytics:</strong> Usage patterns and performance (optional, opt-in)</li>
               <li><strong>Marketing:</strong> Personalized ads and communications (optional, opt-in)</li>
               <li><strong>Preferences:</strong> Remember settings and customization</li>
@@ -185,7 +185,7 @@ export const PrivacyPolicy = () => {
               10. Children's Privacy
             </h2>
             <p className="text-metallic-600 leading-relaxed">
-              The Platform is not intended for individuals under 16. We do not knowingly collect personal information from children. If you believe we have collected data from a child, contact us immediately for deletion.
+              The Hub is not intended for individuals under 16. We do not knowingly collect personal information from children. If you believe we have collected data from a child, contact us immediately for deletion.
             </p>
           </section>
 

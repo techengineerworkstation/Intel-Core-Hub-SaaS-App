@@ -10,7 +10,7 @@ const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }
 const pressReleases = [
   {
     date: 'January 12, 2026',
-    title: 'IntelCore Raises $25M Series B to Expand Enterprise AI Platform',
+    title: 'IntelCore Raises $25M Series B to Expand Enterprise AI Hub',
     excerpt: 'Funding led by TechVentures Capital will accelerate product development, expand the engineering team, and support international growth across North America and Europe.',
   },
   {
