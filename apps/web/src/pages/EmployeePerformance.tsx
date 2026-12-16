@@ -9,6 +9,7 @@ import {
   PlusIcon,
   MagnifyingGlassIcon,
   FunnelIcon,
+  InboxIcon,
 } from '@heroicons/react/24/outline'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -16,6 +17,7 @@ import { Input } from '../components/ui/Input'
 import { Badge } from '../components/ui/Badge'
 import { Modal } from '../components/ui/Modal'
 import { EmployeeProductivityDashboard } from '../components/EmployeeProductivityDashboard'
+import { supabase } from '../lib/supabase'
 import { useAppStore } from '../store/useAppStore'
 import { clsx } from 'clsx'
 
@@ -35,6 +37,7 @@ export const EmployeePerformance = () => {
     updateEmployeeMetric,
     removeEmployeeMetric,
   } = useAppStore()
+  const { user } = useAppStore()
 
   const [filteredMetrics, setFilteredMetrics] = useState(employeeMetrics)
   const [searchQuery, setSearchQuery] = useState('')
@@ -61,6 +64,31 @@ export const EmployeePerformance = () => {
     attendance_rate: 95,
     engagement_score: 70,
   })
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadMetrics()
+  }, [user])
+
+  const loadMetrics = async () => {
+    if (!user) {
+      setLoading(false)
+      return
+    }
+    try {
+      const { data, error } = await supabase
+        .from('employee_metrics')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      setEmployeeMetrics((data || []) as any)
+    } catch (err) {
+      console.error('Failed to load employee metrics', err)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   // Filter metrics based on search and filters
   useEffect(() => {
@@ -135,28 +163,51 @@ export const EmployeePerformance = () => {
     setIsModalOpen(true)
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!user) return
+    setLoading(true)
+    try {
+      const period_start = new Date(new Date().setDate(1)).toISOString().split('T')[0]
+      const period_end = new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toISOString().split('T')[0]
 
-    if (editingMetric) {
-      updateEmployeeMetric(editingMetric.id, formData)
-    } else {
-      addEmployeeMetric({
-        ...formData,
-        id: `emp_${Date.now()}`,
-        user_id: 'current_user',
-        period_start: new Date(new Date().setDate(1)).toISOString().split('T')[0],
-        period_end: new Date(new Date().setMonth(new Date().getMonth() + 1, 0)).toISOString().split('T')[0],
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
+      if (editingMetric) {
+        const { error } = await (supabase.from('employee_metrics') as any)
+          .update(formData as any)
+          .eq('id', editingMetric.id)
+          .eq('user_id', user.id)
+        if (error) throw error
+        await loadMetrics()
+      } else {
+        const { error } = await supabase.from('employee_metrics').insert({
+          ...formData,
+          user_id: user.id,
+          period_start,
+          period_end,
+        } as any)
+        if (error) throw error
+        await loadMetrics()
+      }
+      setIsModalOpen(false)
+    } catch (err: any) {
+      alert(err.message || 'Failed to save employee metric')
+    } finally {
+      setLoading(false)
     }
-    setIsModalOpen(false)
   }
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this employee metric?')) {
-      removeEmployeeMetric(id)
+  const handleDelete = async (id: string) => {
+    if (!user) return
+    if (!confirm('Are you sure you want to delete this employee metric?')) return
+    setLoading(true)
+    try {
+      const { error } = await supabase.from('employee_metrics').delete().eq('id', id).eq('user_id', user.id)
+      if (error) throw error
+      await loadMetrics()
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete employee metric')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -188,6 +239,17 @@ export const EmployeePerformance = () => {
     ? Math.round(employeeMetrics.reduce((sum, m) => sum + m.attendance_rate, 0) / totalEmployees)
     : 0
 
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-metallic-50">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-500 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-metallic-500">Loading employee data...</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Header */}
@@ -201,8 +263,26 @@ export const EmployeePerformance = () => {
         </Button>
       </motion.div>
 
-      {/* Summary Cards */}
-      <motion.div variants={item} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Empty state */}
+      {totalEmployees === 0 && (
+        <motion.div variants={item}>
+          <Card className="bg-metallic-50 border border-metallic-200 p-8 text-center">
+            <InboxIcon className="w-16 h-16 mx-auto text-metallic-300 mb-4" />
+            <h3 className="text-lg font-semibold text-metallic-900 mb-2">No employee metrics yet</h3>
+            <p className="text-metallic-600 mb-6 max-w-md mx-auto">
+              Add your first employee to begin tracking productivity, encouragement, and performance scores. Your team averages will appear here.
+            </p>
+            <Button leftIcon={<PlusIcon className="w-4 h-4" />} onClick={() => handleOpenModal()}>
+              Add Employee Metric
+            </Button>
+          </Card>
+        </motion.div>
+      )}
+
+      {totalEmployees > 0 && (
+        <>
+          {/* Summary Cards */}
+          <motion.div variants={item} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-gradient-to-br from-primary-500 to-primary-600 text-white">
           <div className="flex items-center justify-between">
             <div>
@@ -397,6 +477,8 @@ export const EmployeePerformance = () => {
           </div>
         </Card>
       </motion.div>
+      </>
+    )}
 
       {/* Add/Edit Modal */}
       <Modal

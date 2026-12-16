@@ -28,7 +28,7 @@ const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transiti
 const plans = [
   {
     name: 'Starter',
-    price: '$49',
+    price: '₦300,000',
     period: '/month',
     description: 'Perfect for small businesses getting started',
     features: [
@@ -39,12 +39,12 @@ const plans = [
       'Basic CRM (500 contacts)',
       'Email Support',
     ],
-    cta: 'Start Free Trial',
+    cta: 'Start Now',
     popular: false,
   },
   {
     name: 'Pro',
-    price: '$149',
+    price: '₦500,000',
     period: '/month',
     description: 'For growing businesses that need more power',
     features: [
@@ -63,8 +63,8 @@ const plans = [
   },
   {
     name: 'Enterprise',
-    price: 'Custom',
-    period: '',
+    price: '₦1,000,000',
+    period: '/month',
     description: 'For large organizations with custom needs',
     features: [
       'Everything in Pro',
@@ -77,7 +77,7 @@ const plans = [
       'On-premise Deployment Option',
       '24/7 Phone Support',
     ],
-    cta: 'Contact Sales',
+    cta: 'Start Now',
     popular: false,
   },
 ]
@@ -128,9 +128,7 @@ export const LandingPage = () => {
   const navigate = useNavigate()
 
   const handleSubscribe = (plan: string) => {
-    if (plan === 'Enterprise') {
-      window.open('mailto:sales@intelcorehub.sbs', '_blank')
-    } else if (!isAuthenticated) {
+    if (!isAuthenticated) {
       navigate('/auth')
     } else {
       navigate(`/checkout?plan=${plan.toLowerCase()}`)
@@ -193,7 +191,7 @@ export const LandingPage = () => {
 
             <motion.div variants={item} className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button size="lg" className="w-full sm:w-auto px-8" onClick={() => handleSubscribe('Pro')}>
-                Start Free 14-Day Trial
+                Start Now
                 <ArrowRightIcon className="w-5 h-5" />
               </Button>
               <Button variant="secondary" size="lg" className="w-full sm:w-auto px-8" onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}>
@@ -202,7 +200,7 @@ export const LandingPage = () => {
             </motion.div>
 
             <motion.p variants={item} className="mt-8 text-sm text-metallic-500">
-              No credit card required · 14-day free trial · Cancel anytime
+              Pay securely with Paystack · Instant access after payment · Cancel anytime
             </motion.p>
           </motion.div>
         </div>
@@ -334,7 +332,7 @@ export const LandingPage = () => {
               Choose the plan that fits
             </h2>
             <p className="text-lg text-metallic-600 max-w-2xl mx-auto">
-              All plans include a 14-day free trial. No credit card required.
+              Choose your plan and pay securely with Paystack to get instant access.
             </p>
           </AnimatedSection>
 
@@ -400,7 +398,7 @@ export const LandingPage = () => {
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <Button size="lg" className="w-full sm:w-auto bg-white text-primary-600 hover:bg-primary-50 px-8" onClick={() => handleSubscribe('Pro')}>
-                    Start Free Trial
+                    Start Now
                     <ArrowRightIcon className="w-5 h-5" />
                   </Button>
                   <Button variant="ghost" size="lg" className="w-full sm:w-auto border-white text-white hover:bg-white/10 px-8" onClick={() => window.open('mailto:sales@intelcorehub.sbs', '_blank')}>

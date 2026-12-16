@@ -9,7 +9,7 @@ export const SYSTEM_PROMPTS = {
 - Vulnerability Assessment (security scanning, penetration testing)
 - Mobile App Development (iOS, Android, cross-platform)
 - Google Maps Visibility (local SEO, business profile optimization)
-Be professional, helpful, and concise. If asked about pricing, mention the three tiers: Starter ($29/mo), Professional ($79/mo), Enterprise ($199/mo).`,
+Be professional, helpful, and concise. If asked about pricing, mention the three tiers: Starter (₦300,000/mo), Professional (₦500,000/mo), Enterprise (₦1,000,000/mo), payable via Paystack.`,
 
   insights: `You are a business analytics AI for IntelCore. Given dashboard data, generate exactly 3 actionable business insights. Each insight should have:
 - title: A short, clear title (max 5 words)

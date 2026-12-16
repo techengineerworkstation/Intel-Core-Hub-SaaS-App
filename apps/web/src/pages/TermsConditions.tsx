@@ -67,13 +67,13 @@ export const TermsConditions = () => {
               3. Subscription & Billing
             </h2>
             <ul className="list-disc list-inside space-y-2 text-metallic-600">
-              <li>Subscription plans: Starter ($49/mo), Pro ($149/mo), Enterprise (Custom)</li>
-              <li>14-day free trial available for all plans</li>
-              <li>Billing occurs monthly or annually based on selected plan</li>
+              <li>Subscription plans: Starter (₦300,000/mo), Pro (₦500,000/mo), Enterprise (₦1,000,000/mo)</li>
+              <li>Access requires payment via Paystack before using the dashboard or services</li>
+              <li>Billing occurs monthly based on selected plan</li>
               <li>Subscriptions auto-renew unless cancelled 24 hours before period ends</li>
               <li>No refunds for partial months, except as required by law</li>
               <li>Price changes require 30 days notice</li>
-              <li>Payment processed securely via Stripe</li>
+              <li>Payment processed securely via Paystack</li>
             </ul>
           </section>
 

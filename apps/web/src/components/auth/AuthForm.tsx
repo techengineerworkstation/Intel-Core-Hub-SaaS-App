@@ -18,12 +18,23 @@ export const AuthForm = ({ onAuthSuccess }: AuthFormProps) => {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const ALLOWED_EMAIL = 'engribecpo@gmail.com'
+
+  const isAllowedEmail = (emailAddress: string): boolean => {
+    return emailAddress.trim().toLowerCase() === ALLOWED_EMAIL
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError('')
 
     try {
+      if (!isAllowedEmail(email)) {
+        setError('Access is restricted. Only engribecpo@gmail.com can sign up or sign in.')
+        return
+      }
+
       if (mode === 'signin') {
         await signInWithEmail(email, password)
       } else {
