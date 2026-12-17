@@ -15,7 +15,8 @@ export const signInWithEmail = async (email: string, password: string) => {
     password,
   })
   if (error) throw error
-  return data
+  // Return session and user
+  return { session: data.session, user: data.user }
 }
 
 export const signUpWithEmail = async (email: string, password: string, fullName: string) => {
@@ -29,7 +30,7 @@ export const signUpWithEmail = async (email: string, password: string, fullName:
     },
   })
   if (error) throw error
-  return data
+  return { session: data.session, user: data.user }
 }
 
 export const signInWithGoogle = async () => {

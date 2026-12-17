@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
-import { MapPinIcon, PhoneIcon, EnvelopeIcon } from '@heroicons/react/24/outline'
-import { ChatWidgets } from '../ChatWidgets'
+import { MapPinIcon, PhoneIcon, EnvelopeIcon, ChatBubbleLeftIcon } from '@heroicons/react/24/outline'
+import { COMPANY, mapsSearchUrl, telLink, mailto, whatsappLink } from '../../lib/company'
 
-const INTEL_CORE_ADDRESS = '123 Business Ave, Tech City, TC 12345'
-const GOOGLE_MAPS_QUERY = encodeURIComponent(INTEL_CORE_ADDRESS)
-const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${GOOGLE_MAPS_QUERY}`
+const INTEL_CORE_ADDRESS = COMPANY.address.full
+const GOOGLE_MAPS_URL = mapsSearchUrl
 
 const productLinks = [
   { label: 'Features', to: '/#features' },
@@ -62,13 +61,22 @@ export const Footer = () => {
                   <MapPinIcon className="w-4 h-4 mt-0.5 flex-shrink-0 group-hover:text-primary-400" />
                   <span className="group-hover:underline">{INTEL_CORE_ADDRESS}</span>
                 </a>
-                <a href="tel:+15551234567" className="flex items-center gap-2 text-metallic-400 hover:text-white transition-colors group">
+                <a href={telLink} className="flex items-center gap-2 text-metallic-400 hover:text-white transition-colors group">
                   <PhoneIcon className="w-4 h-4 flex-shrink-0 group-hover:text-primary-400" />
-                  <span>+1 (555) 123-4567</span>
+                  <span>{COMPANY.phone}</span>
                 </a>
-                <a href="mailto:hello@intelcorehub.sbs" className="flex items-center gap-2 text-metallic-400 hover:text-white transition-colors group">
+                <a href={mailto()} className="flex items-center gap-2 text-metallic-400 hover:text-white transition-colors group">
                   <EnvelopeIcon className="w-4 h-4 flex-shrink-0 group-hover:text-primary-400" />
-                  <span>hello@intelcorehub.sbs</span>
+                  <span>{COMPANY.email}</span>
+                </a>
+                <a
+                  href={whatsappLink('Hi IntelCore, I would like to know more about your platform.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-metallic-400 hover:text-white transition-colors group"
+                >
+                  <ChatBubbleLeftIcon className="w-4 h-4 flex-shrink-0 group-hover:text-primary-400" />
+                  <span>{COMPANY.whatsapp} (WhatsApp)</span>
                 </a>
               </div>
             </div>
@@ -135,9 +143,6 @@ export const Footer = () => {
           </div>
         </div>
       </footer>
-
-      {/* Chat Widgets */}
-      <ChatWidgets />
     </>
   )
 }

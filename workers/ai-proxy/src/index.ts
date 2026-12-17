@@ -1,31 +1,47 @@
 /**
- * IntelCore AI Proxy
+ * IntelCore edge API
  *
- * A tiny Cloudflare Worker that fronts Workers AI for the IntelCore web app.
+ * A single Cloudflare Worker that keeps server credentials off the browser:
  *
- * Why a Worker instead of calling api.cloudflare.com from the browser?
- *   1. Cloudflare's API does not send CORS headers, so browsers cannot call it directly.
- *   2. Keeping the Cloudflare API token in a Worker means it never ships in the JS bundle.
+ *   POST /                OpenAI-compatible chat completions (Workers AI)
+ *   POST /email           Contact form → Resend → contact@intelcorehub.sbs
+ *   POST /composio/link   Creates a Composio connection URL (Slack OAuth)
+ *   POST /mfa/email/send  Emails a one-time login code
+ *   POST /mfa/email/verify Validates the one-time login code
+ *   GET  /healthz         Liveness probe
  *
- * The Worker speaks the OpenAI chat-completions protocol on the outside, so the
- * frontend code is provider-agnostic and needs no changes when swapping models.
+ * Cross-cutting: CORS allowlist, per-IP rate limiting, strict response
+ * security headers, and request-size caps.
  */
 
-interface Env {
-  AI: {
-    run: (model: string, input: Record<string, unknown>) => Promise<unknown>
-  }
-  ALLOWED_ORIGINS: string
-  MODEL: string
-}
+import { type Env, handleChat } from './ai'
+import { sendEmail, contactEmailHtml, type ContactSubmission } from './email'
+import { createConnectionLink } from './composio'
+import { sendMfaCode, verifyMfaCode } from './mfa'
+import {
+  mfaStatus,
+  totpSetup,
+  totpVerify,
+  totpDisable,
+} from './totp'
+import { rateLimit, clientIp } from './rateLimit'
 
-interface ChatMessage {
-  role: 'system' | 'user' | 'assistant'
-  content: string
-}
+export type { Env }
 
-const encoder = new TextEncoder()
-const decoder = new TextDecoder()
+const MAX_BODY_BYTES = 96 * 1024
+
+/** Headers applied to every response to harden the browser surface. */
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'X-DNS-Prefetch-Control': 'off',
+  'Content-Security-Policy':
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+}
 
 function corsHeaders(env: Env, request: Request): Record<string, string> {
   const origin = request.headers.get('Origin') || ''
@@ -34,151 +50,291 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
     .map((s) => s.trim())
     .filter(Boolean)
 
-  // Reflect the caller's origin only if it is on the allowlist.
   const allowOrigin = allowed.includes(origin) ? origin : allowed[0] || '*'
 
   return {
     'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
+    ...SECURITY_HEADERS,
   }
 }
 
-function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+function json(body: unknown, status: number, headers: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers },
   })
 }
 
-/**
- * Convert a Workers AI SSE stream into OpenAI-style `data: {...}` chunks.
- * Workers AI payloads use `{ response: "..." }`; we normalise to
- * `{ choices: [{ delta: { content } }] }` so the existing frontend parser works untouched.
- */
-function toOpenAIStream(aiStream: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
-  return new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const reader = aiStream.getReader()
-      let buffer = ''
+/** Reads and size-checks the JSON body. */
+async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+  const declared = Number(request.headers.get('Content-Length') || 0)
+  if (declared > MAX_BODY_BYTES) return null
 
-      const emit = (content: string) => {
-        controller.enqueue(
-          encoder.encode(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { content } }] })}\n\n`),
-        )
-      }
+  const text = await request.text()
+  if (text.length > MAX_BODY_BYTES) return null
 
-      try {
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
+  try {
+    const parsed = JSON.parse(text)
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
 
-          buffer += decoder.decode(value, { stream: true })
-          const lines = buffer.split('\n')
-          buffer = lines.pop() ?? ''
+const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)
 
-          for (const rawLine of lines) {
-            const line = rawLine.trim()
-            if (!line) continue
+const EMAIL_SUBJECTS = new Set([
+  'general',
+  'sales',
+  'support',
+  'partnership',
+  'careers',
+  'press',
+  'other',
+])
 
-            // Accept both `data: {...}` SSE lines and bare JSON lines.
-            const payload = line.startsWith('data:') ? line.slice(5).trim() : line
-            if (!payload || payload === '[DONE]') continue
+function validateContact(body: Record<string, unknown>): ContactSubmission | string {
+  const name = String(body.name || '').trim().slice(0, 120)
+  const email = String(body.email || '').trim().slice(0, 200)
+  const company = String(body.company || '').trim().slice(0, 160)
+  const phone = String(body.phone || '').trim().slice(0, 60)
+  const subjectKey = String(body.subject || 'general').trim().slice(0, 40)
+  const message = String(body.message || '').trim().slice(0, 5000)
+  const honeypot = String(body.website || '').trim()
 
-            try {
-              const parsed = JSON.parse(payload)
-              const content = parsed.response ?? parsed.choices?.[0]?.delta?.content
-              if (content) emit(content)
-            } catch {
-              // Ignore partial/malformed chunks.
-            }
-          }
-        }
+  // Bots fill hidden fields; accept silently so they learn nothing.
+  if (honeypot) return 'BOT'
+  if (name.length < 2) return 'Please enter your name.'
+  if (!isEmail(email)) return 'Please enter a valid email address.'
+  if (message.length < 10) return 'Please tell us a little more (at least 10 characters).'
 
-        // Flush anything left in the buffer.
-        if (buffer.trim()) {
-          const payload = buffer.startsWith('data:') ? buffer.slice(5).trim() : buffer.trim()
-          try {
-            const parsed = JSON.parse(payload)
-            const content = parsed.response ?? parsed.choices?.[0]?.delta?.content
-            if (content) emit(content)
-          } catch {
-            // nothing to flush
-          }
-        }
-      } finally {
-        controller.enqueue(encoder.encode('data: [DONE]\n\n'))
-        controller.close()
-      }
-    },
-  })
+  return {
+    name,
+    email,
+    company,
+    phone,
+    subject: EMAIL_SUBJECTS.has(subjectKey) ? subjectKey : 'other',
+    message,
+  }
+}
+
+const SUBJECT_LABELS: Record<string, string> = {
+  general: 'General Inquiry',
+  sales: 'Sales & Pricing',
+  support: 'Technical Support',
+  partnership: 'Partnership Opportunities',
+  careers: 'Careers',
+  press: 'Press & Media',
+  other: 'Other',
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const cors = corsHeaders(env, request)
+    const url = new URL(request.url)
+    const path = url.pathname.replace(/\/+$/, '') || '/'
+    const ip = clientIp(request)
 
-    // Browser preflight.
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors })
+    }
+
+    if (path === '/healthz') {
+      return json({ ok: true, ts: Date.now() }, 200, cors)
     }
 
     if (request.method !== 'POST') {
       return json({ error: { message: 'Method not allowed' } }, 405, cors)
     }
 
-    try {
-      const body = (await request.json()) as {
-        messages?: ChatMessage[]
-        temperature?: number
-        max_tokens?: number
-        stream?: boolean
-      }
+    const body = await readJson(request)
+    if (!body) {
+      return json({ error: { message: 'Invalid or oversized request body' } }, 400, cors)
+    }
 
-      const messages = body.messages ?? []
-      if (!Array.isArray(messages) || messages.length === 0) {
-        return json({ error: { message: '`messages` must be a non-empty array' } }, 400, cors)
-      }
-
-      const temperature = body.temperature ?? 0.7
-      const max_tokens = body.max_tokens ?? 2048
-      const stream = body.stream === true
-      const model = env.MODEL || '@cf/meta/llama-3.3-70b-instruct'
-
-      const input = { messages, temperature, max_tokens, stream }
-
-      if (stream) {
-        const aiStream = (await env.AI.run(model, input)) as ReadableStream<Uint8Array>
-        return new Response(toOpenAIStream(aiStream), {
-          headers: {
-            ...cors,
-            'Content-Type': 'text/event-stream',
-            'Cache-Control': 'no-cache, no-transform',
-            Connection: 'keep-alive',
-          },
+    /* ------------------------------ AI chat ------------------------------ */
+    if (path === '/') {
+      const chat = rateLimit(`chat:${ip}`, 40, 60_000)
+      if (!chat.allowed) {
+        return json({ error: { message: 'Too many requests. Please slow down.' } }, 429, {
+          ...cors,
+          'Retry-After': String(Math.ceil((chat.resetAt - Date.now()) / 1000)),
         })
       }
-
-      const result = (await env.AI.run(model, input)) as { response?: string }
-      const content = result?.response ?? ''
-
-      return json(
-        {
-          id: `chatcmpl-${Date.now()}`,
-          object: 'chat.completion',
-          model,
-          choices: [
-            { index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' },
-          ],
-          usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
-        },
-        200,
-        cors,
-      )
-    } catch (err) {
-      return json({ error: { message: err instanceof Error ? err.message : 'AI request failed' } }, 500, cors)
+      return handleChat(body, env, cors)
     }
+
+    /* --------------------------- Contact form ---------------------------- */
+    if (path === '/email') {
+      const limit = rateLimit(`email:${ip}`, 5, 600_000)
+      if (!limit.allowed) {
+        return json(
+          { error: { message: 'Too many messages sent. Please try again in a few minutes.' } },
+          429,
+          { ...cors, 'Retry-After': String(Math.ceil((limit.resetAt - Date.now()) / 1000)) },
+        )
+      }
+
+      const submission = validateContact(body)
+      if (submission === 'BOT') return json({ ok: true }, 200, cors)
+      if (typeof submission === 'string') {
+        return json({ error: { message: submission } }, 422, cors)
+      }
+
+      const result = await sendEmail(env, {
+        to: env.CONTACT_TO_EMAIL || 'contact@intelcorehub.sbs',
+        subject: `[IntelCore] ${SUBJECT_LABELS[submission.subject] || 'Contact'} — ${submission.name}`,
+        html: contactEmailHtml(submission),
+        text: [
+          `Name: ${submission.name}`,
+          `Email: ${submission.email}`,
+          `Company: ${submission.company || '-'}`,
+          `Phone: ${submission.phone || '-'}`,
+          `Subject: ${submission.subject}`,
+          '',
+          submission.message,
+        ].join('\n'),
+        replyTo: submission.email,
+        tag: 'contact-form',
+      })
+
+      if (!result.ok) {
+        // Do not leak provider internals to the browser.
+        console.error('contact email failed:', result.error)
+        return json(
+          { error: { message: 'We could not send your message right now. Please email us directly.' } },
+          502,
+          cors,
+        )
+      }
+
+      return json({ ok: true }, 200, cors)
+    }
+
+    /* --------------------- Integrations (Composio) ----------------------- */
+    if (path === '/composio/link') {
+      const limit = rateLimit(`composio:${ip}`, 15, 60_000)
+      if (!limit.allowed) {
+        return json({ error: { message: 'Too many requests.' } }, 429, cors)
+      }
+
+      const result = await createConnectionLink(
+        env,
+        String(body.toolkit || '').toLowerCase(),
+        String(body.userId || ''),
+        body.redirectUrl ? String(body.redirectUrl) : undefined,
+      )
+
+      if (!result.ok) {
+        return json({ error: { message: result.error || 'Could not start the connection.' } }, 502, cors)
+      }
+      return json({ url: result.url }, 200, cors)
+    }
+
+    /* ------------------------------- MFA --------------------------------- */
+    if (path === '/mfa/email/send') {
+      const accessToken = String(body.accessToken || '')
+      const limit = rateLimit(`mfa-send:${ip}`, 6, 600_000)
+      if (!limit.allowed) {
+        return json(
+          { error: { message: 'Too many attempts. Please wait a few minutes.' } },
+          429,
+          { ...cors, 'Retry-After': String(Math.ceil((limit.resetAt - Date.now()) / 1000)) },
+        )
+      }
+
+      const result = await sendMfaCode(env, accessToken)
+      if (!result.ok) return json({ error: { message: result.error } }, 400, cors)
+      return json({ ok: true }, 200, cors)
+    }
+
+    if (path === '/mfa/email/verify') {
+      const accessToken = String(body.accessToken || '')
+      const code = String(body.code || '')
+      const limit = rateLimit(`mfa-verify:${ip}`, 30, 300_000)
+      if (!limit.allowed) {
+        return json({ error: { message: 'Too many attempts. Please wait a few minutes.' } }, 429, cors)
+      }
+
+      const result = await verifyMfaCode(env, accessToken, code)
+      if (!result.ok) {
+        return json({ error: { message: result.error }, verified: false }, 400, cors)
+      }
+      return json({ ok: true, verified: true }, 200, cors)
+    }
+
+    /* --------------------------- TOTP (Authenticator) -------------------- */
+    if (path === '/mfa/status') {
+      const status = await mfaStatus(env, String(body.accessToken || ''))
+      if (!status) return json({ error: { message: 'Session not recognised.' } }, 401, cors)
+      return json(status, 200, cors)
+    }
+
+    if (path === '/mfa/totp/setup') {
+      const limit = rateLimit(`totp-setup:${ip}`, 10, 600_000)
+      if (!limit.allowed) {
+        return json({ error: { message: 'Too many attempts. Please try again later.' } }, 429, cors)
+      }
+
+      const result = await totpSetup(
+        env,
+        String(body.accessToken || ''),
+        String(body.email || ''),
+      )
+      if (!result.ok) return json({ error: { message: result.error } }, 400, cors)
+      return json({ secret: result.secret, otpauth: result.otpauth }, 200, cors)
+    }
+
+    if (path === '/mfa/totp/verify') {
+      const limit = rateLimit(`totp-verify:${ip}`, 30, 300_000)
+      if (!limit.allowed) {
+        return json({ error: { message: 'Too many attempts. Please wait a few minutes.' } }, 429, cors)
+      }
+
+      const result = await totpVerify(
+        env,
+        String(body.accessToken || ''),
+        String(body.code || ''),
+        true,
+      )
+      if (!result.ok) {
+        return json({ error: { message: result.error }, verified: false }, 400, cors)
+      }
+      return json({ ok: true, verified: true }, 200, cors)
+    }
+
+    if (path === '/mfa/totp/challenge') {
+      const limit = rateLimit(`totp-challenge:${ip}`, 30, 300_000)
+      if (!limit.allowed) {
+        return json({ error: { message: 'Too many attempts. Please wait a few minutes.' } }, 429, cors)
+      }
+
+      const result = await totpVerify(
+        env,
+        String(body.accessToken || ''),
+        String(body.code || ''),
+        false,
+      )
+      if (!result.ok) {
+        return json({ error: { message: result.error }, verified: false }, 400, cors)
+      }
+      return json({ ok: true, verified: true }, 200, cors)
+    }
+
+    if (path === '/mfa/totp/disable') {
+      const result = await totpDisable(
+        env,
+        String(body.accessToken || ''),
+        String(body.code || ''),
+      )
+      if (!result.ok) return json({ error: { message: result.error } }, 400, cors)
+      return json({ ok: true, disabled: true }, 200, cors)
+    }
+
+    return json({ error: { message: 'Not found' } }, 404, cors)
   },
 }

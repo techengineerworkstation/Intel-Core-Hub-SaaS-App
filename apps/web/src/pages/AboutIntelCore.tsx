@@ -1,8 +1,23 @@
 import { motion } from 'framer-motion'
-import { ArrowLeftIcon, RocketLaunchIcon, UsersIcon, LightBulbIcon, ShieldCheckIcon, GlobeAltIcon, TrophyIcon, ChartBarIcon, HeartIcon, SparklesIcon } from '@heroicons/react/24/outline'
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  RocketLaunchIcon,
+  UsersIcon,
+  LightBulbIcon,
+  ShieldCheckIcon,
+  GlobeAltIcon,
+  TrophyIcon,
+  ChartBarIcon,
+  HeartIcon,
+  SparklesIcon,
+  BoltIcon,
+  CheckCircleIcon,
+} from '@heroicons/react/24/outline'
 import { Link } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { ConnectSlackButton } from '../components/ConnectSlackButton'
 import { Footer } from '../components/layout/Footer'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.03 } } }
@@ -30,6 +45,38 @@ const milestones = [
   { year: '2022', title: 'Product Launch', desc: 'Launched Enterprise Intelligence Hub v1.0' },
   { year: '2023', title: 'Series A', desc: 'Raised $25M, expanded to 9 integrated services' },
   { year: '2024', title: 'Global Expansion', desc: '10,000+ customers across 50+ countries' },
+]
+
+const integrations = [
+  {
+    name: 'Slack',
+    category: 'Communication',
+    description:
+      'Pipe KPI alerts, campaign results, CRM deal changes and security findings straight into any Slack channel — connected securely through Composio.',
+    status: 'available' as const,
+    featured: true,
+  },
+  {
+    name: 'Google Workspace',
+    category: 'Productivity',
+    description: 'Sync contacts, calendars and documents so your team works from one source of truth.',
+    status: 'coming-soon' as const,
+    featured: false,
+  },
+  {
+    name: 'Microsoft 365',
+    category: 'Productivity',
+    description: 'Outlook, Teams and SharePoint integration for enterprise workflows.',
+    status: 'coming-soon' as const,
+    featured: false,
+  },
+  {
+    name: 'Zapier',
+    category: 'Automation',
+    description: 'Connect IntelCore to thousands of apps and automate repetitive work without code.',
+    status: 'coming-soon' as const,
+    featured: false,
+  },
 ]
 
 export const AboutIntelCore = () => {
@@ -217,6 +264,105 @@ export const AboutIntelCore = () => {
         </div>
       </section>
 
+      {/* Integrations */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 text-primary-700 text-sm font-medium mb-6">
+              <BoltIcon className="w-4 h-4" />
+              <span>Integrations</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-metallic-900 mb-4">
+              Connected to Your Stack
+            </h2>
+            <p className="text-lg text-metallic-600 max-w-2xl mx-auto">
+              IntelCore plugs into the tools your team already uses. Every connection is authorised
+              by the provider itself and can be revoked at any time.
+            </p>
+          </div>
+
+          <motion.div
+            variants={container}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          >
+            {integrations.map((integration) => (
+              <motion.div key={integration.name} variants={item}>
+                <Card
+                  className={`h-full transition-all duration-300 ${
+                    integration.featured
+                      ? 'border-primary-300 ring-2 ring-primary-100 shadow-metallic-lg'
+                      : 'hover:shadow-metallic-lg'
+                  }`}
+                >
+                  <div className="p-6 h-full flex flex-col">
+                    <div className="flex items-start justify-between gap-4 mb-4">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                            integration.featured ? 'bg-[#4A154B]' : 'bg-metallic-100'
+                          }`}
+                        >
+                          <span
+                            className={`font-bold text-lg ${
+                              integration.featured ? 'text-white' : 'text-metallic-500'
+                            }`}
+                          >
+                            {integration.name.charAt(0)}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-metallic-900">
+                            {integration.name}
+                          </h3>
+                          <p className="text-xs text-metallic-500">{integration.category}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex-shrink-0 px-2.5 py-1 rounded-full text-xs font-medium ${
+                          integration.featured
+                            ? 'bg-success-100 text-success-700'
+                            : 'bg-metallic-100 text-metallic-500'
+                        }`}
+                      >
+                        {integration.featured ? 'Available now' : 'Coming soon'}
+                      </span>
+                    </div>
+
+                    <p className="text-metallic-600 text-sm leading-relaxed flex-1">
+                      {integration.description}
+                    </p>
+
+                    {integration.featured ? (
+                      <div className="mt-6 pt-5 border-t border-metallic-100">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <ConnectSlackButton />
+                          <span className="flex items-center gap-1.5 text-xs text-metallic-500">
+                            <CheckCircleIcon className="w-4 h-4 text-success-500" />
+                            Secured by Composio OAuth
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-6 pt-5 border-t border-metallic-100">
+                        <Link
+                          to="/contact"
+                          className="text-sm font-medium text-primary-600 hover:text-primary-700"
+                        >
+                          Request this integration →
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
@@ -241,7 +387,5 @@ export const AboutIntelCore = () => {
     </div>
   )
 }
-
-import { ArrowRightIcon } from '@heroicons/react/24/outline'
 
 export default AboutIntelCore

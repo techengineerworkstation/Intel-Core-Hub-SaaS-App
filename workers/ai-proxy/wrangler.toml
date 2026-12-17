@@ -6,7 +6,20 @@ compatibility_date = "2026-12-01"
 [ai]
 binding = "AI"
 
+# Hashed email-MFA codes (short TTL, never readable by the browser).
+[[kv_namespaces]]
+binding = "MFA_KV"
+id = "d867e2b4db7d4d788eeb7129368427f8"
+
 # Comma-separated list of browser origins allowed to call this worker.
 [vars]
 ALLOWED_ORIGINS = "https://intelcorehub.sbs,https://intelcore-enterprise-intelligence.vercel.app,http://localhost:3000,http://localhost:5173"
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+CONTACT_TO_EMAIL = "contact@intelcorehub.sbs"
+EMAIL_FROM = "IntelCore <no-reply@intelcorehub.sbs>"
+SUPABASE_URL = "https://xncvbtkulhjdkuxdylam.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DLDqg67STOiG7lhQMlM_SQ_evR_wl_y"
+
+# Secrets (set with `wrangler secret put <NAME>` — never committed):
+#   RESEND_API_KEY      transactional email (contact form + MFA codes)
+#   COMPOSIO_API_KEY    third-party integrations (Slack)

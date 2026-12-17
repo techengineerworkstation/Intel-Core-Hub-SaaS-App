@@ -23,6 +23,7 @@ import { supabase } from '../lib/supabase'
 import { Footer } from '../components/layout/Footer'
 import { CurrencyToggle } from '../components/ui/CurrencyToggle'
 import { PLANS, useCurrency, planPrice, formatMoney, type PlanId } from '../lib/pricing'
+import { ThreeBackground } from '../components/ThreeBackground'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.06 } } }
 const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } } }
@@ -115,9 +116,7 @@ export const LandingPage = () => {
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div className="absolute inset-0 gradient-mesh opacity-60" />
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary-200 rounded-full blur-3xl opacity-20" />
-        <div className="absolute bottom-10 right-10 w-96 h-96 bg-primary-300 rounded-full blur-3xl opacity-15" />
+        <ThreeBackground variant="hero" intensity={1} className="absolute inset-0 -z-10" />
         <div className="relative max-w-7xl mx-auto">
           <motion.div variants={container} initial="hidden" animate="show" className="text-center">
             <motion.div variants={item} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-50 text-primary-700 text-sm font-medium mb-8 border border-primary-100">
@@ -175,8 +174,9 @@ export const LandingPage = () => {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      <section id="features" className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <ThreeBackground variant="ambient" intensity={0.5} className="absolute inset-0 -z-10" />
+        <div className="max-w-7xl mx-auto relative">
           <AnimatedSection className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 text-primary-700 text-sm font-medium mb-4">
               <SparklesIcon className="w-4 h-4" />
@@ -335,8 +335,9 @@ export const LandingPage = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <ThreeBackground variant="dark" intensity={0.7} className="absolute inset-0 -z-10" />
+        <div className="max-w-4xl mx-auto text-center relative">
           <AnimatedSection>
             <div className="bg-gradient-to-r from-primary-500 to-primary-700 rounded-3xl p-12 sm:p-16 text-white relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />

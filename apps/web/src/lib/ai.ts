@@ -6,7 +6,7 @@ import { SYSTEM_PROMPTS } from './prompts'
 const AI_API_URL = (import.meta.env.VITE_CLOUDFLARE_AI_URL || '').replace(/\/+$/, '')
 const MODEL = '@cf/meta/llama-3.3-70b-instruct'
 
-interface ChatMessage {
+export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
   content: string
 }
@@ -64,9 +64,10 @@ async function aiRequest(messages: ChatMessage[], temperature = 0.7): Promise<st
 export async function aiChat(
   userMessage: string,
   conversationHistory: ChatMessage[] = [],
+  systemPrompt: string = SYSTEM_PROMPTS.chat,
 ): Promise<string> {
   const messages: ChatMessage[] = [
-    { role: 'system', content: SYSTEM_PROMPTS.chat },
+    { role: 'system', content: systemPrompt },
     ...conversationHistory,
     { role: 'user', content: userMessage },
   ]

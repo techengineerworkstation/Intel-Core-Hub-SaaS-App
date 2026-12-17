@@ -18,6 +18,7 @@ import { TermsConditions } from './pages/TermsConditions'
 import { AboutIntelCore } from './pages/AboutIntelCore'
 import { Contact } from './pages/Contact'
 import { Blog } from './pages/Blog'
+import { BlogPost } from './pages/BlogPost'
 import { Careers } from './pages/Careers'
 import { Press } from './pages/Press'
 import { Integrations } from './pages/Integrations'
@@ -248,6 +249,7 @@ function PublicRoutes() {
       <Route path="/about" element={<AboutIntelCore />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/careers" element={<Careers />} />
       <Route path="/press" element={<Press />} />
       <Route path="/integrations" element={<Integrations />} />
