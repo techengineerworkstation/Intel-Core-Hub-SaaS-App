@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS data_sources (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_data_sources_user_id ON data_sources(user_id);
+CREATE INDEX IF NOT EXISTS idx_data_sources_user_id ON data_sources(user_id);
 
 -- =============================================
 -- KPI METRICS TABLE
@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS kpi_metrics (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_kpi_metrics_user_id ON kpi_metrics(user_id);
+CREATE INDEX IF NOT EXISTS idx_kpi_metrics_user_id ON kpi_metrics(user_id);
 
 -- =============================================
 -- QUERIES TABLE
@@ -228,7 +228,7 @@ CREATE TABLE IF NOT EXISTS queries (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_queries_user_id ON queries(user_id);
+CREATE INDEX IF NOT EXISTS idx_queries_user_id ON queries(user_id);
 
 -- =============================================
 -- INSIGHTS TABLE
@@ -244,7 +244,7 @@ CREATE TABLE IF NOT EXISTS insights (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_insights_user_id ON insights(user_id);
+CREATE INDEX IF NOT EXISTS idx_insights_user_id ON insights(user_id);
 
 -- =============================================
 -- DASHBOARDS TABLE
@@ -259,7 +259,7 @@ CREATE TABLE IF NOT EXISTS dashboards (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_dashboards_user_id ON dashboards(user_id);
+CREATE INDEX IF NOT EXISTS idx_dashboards_user_id ON dashboards(user_id);
 
 -- =============================================
 -- SERVICES TABLE
@@ -275,8 +275,8 @@ CREATE TABLE IF NOT EXISTS services (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_services_user_id ON services(user_id);
-CREATE INDEX idx_services_type ON services(type);
+CREATE INDEX IF NOT EXISTS idx_services_user_id ON services(user_id);
+CREATE INDEX IF NOT EXISTS idx_services_type ON services(type);
 
 -- =============================================
 -- WEBSITES TABLE (Web Design Service)
@@ -294,7 +294,7 @@ CREATE TABLE IF NOT EXISTS websites (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_websites_user_id ON websites(user_id);
+CREATE INDEX IF NOT EXISTS idx_websites_user_id ON websites(user_id);
 
 -- =============================================
 -- MARKETING CAMPAIGNS TABLE
@@ -316,7 +316,7 @@ CREATE TABLE IF NOT EXISTS marketing_campaigns (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_campaigns_user_id ON marketing_campaigns(user_id);
+CREATE INDEX IF NOT EXISTS idx_campaigns_user_id ON marketing_campaigns(user_id);
 
 -- =============================================
 -- MARKETING CONTACTS TABLE
@@ -335,8 +335,8 @@ CREATE TABLE IF NOT EXISTS marketing_contacts (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_marketing_contacts_user_id ON marketing_contacts(user_id);
-CREATE INDEX idx_marketing_contacts_campaign_id ON marketing_contacts(campaign_id);
+CREATE INDEX IF NOT EXISTS idx_marketing_contacts_user_id ON marketing_contacts(user_id);
+CREATE INDEX IF NOT EXISTS idx_marketing_contacts_campaign_id ON marketing_contacts(campaign_id);
 
 -- =============================================
 -- AI CONVERSATIONS TABLE
@@ -352,7 +352,7 @@ CREATE TABLE IF NOT EXISTS ai_conversations (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_ai_conversations_user_id ON ai_conversations(user_id);
+CREATE INDEX IF NOT EXISTS idx_ai_conversations_user_id ON ai_conversations(user_id);
 
 -- =============================================
 -- CRM CONTACTS TABLE
@@ -374,8 +374,8 @@ CREATE TABLE IF NOT EXISTS crm_contacts (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_crm_contacts_user_id ON crm_contacts(user_id);
-CREATE INDEX idx_crm_contacts_stage ON crm_contacts(stage);
+CREATE INDEX IF NOT EXISTS idx_crm_contacts_user_id ON crm_contacts(user_id);
+CREATE INDEX IF NOT EXISTS idx_crm_contacts_stage ON crm_contacts(stage);
 
 -- =============================================
 -- BRANDING PROJECTS TABLE
@@ -392,7 +392,7 @@ CREATE TABLE IF NOT EXISTS branding_projects (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_branding_projects_user_id ON branding_projects(user_id);
+CREATE INDEX IF NOT EXISTS idx_branding_projects_user_id ON branding_projects(user_id);
 
 -- =============================================
 -- VULNERABILITY ASSESSMENTS TABLE
@@ -413,7 +413,7 @@ CREATE TABLE IF NOT EXISTS vulnerability_assessments (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_vulnerability_assessments_user_id ON vulnerability_assessments(user_id);
+CREATE INDEX IF NOT EXISTS idx_vulnerability_assessments_user_id ON vulnerability_assessments(user_id);
 
 -- =============================================
 -- MOBILE APPS TABLE
@@ -432,7 +432,7 @@ CREATE TABLE IF NOT EXISTS mobile_apps (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_mobile_apps_user_id ON mobile_apps(user_id);
+CREATE INDEX IF NOT EXISTS idx_mobile_apps_user_id ON mobile_apps(user_id);
 
 -- =============================================
 -- GOOGLE MAPS LISTINGS TABLE
@@ -456,7 +456,7 @@ CREATE TABLE IF NOT EXISTS google_maps_listings (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_google_maps_listings_user_id ON google_maps_listings(user_id);
+CREATE INDEX IF NOT EXISTS idx_google_maps_listings_user_id ON google_maps_listings(user_id);
 
 -- =============================================
 -- ROW LEVEL SECURITY POLICIES
@@ -481,192 +481,250 @@ ALTER TABLE mobile_apps ENABLE ROW LEVEL SECURITY;
 ALTER TABLE google_maps_listings ENABLE ROW LEVEL SECURITY;
 
 -- Users policies
+DROP POLICY IF EXISTS "Users can view own profile" ON users;
 CREATE POLICY "Users can view own profile" ON users
     FOR SELECT USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can update own profile" ON users;
 CREATE POLICY "Users can update own profile" ON users
     FOR UPDATE USING (auth.uid() = id);
 
 -- Data Sources policies
+DROP POLICY IF EXISTS "Users can view own data sources" ON data_sources;
 CREATE POLICY "Users can view own data sources" ON data_sources
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own data sources" ON data_sources;
 CREATE POLICY "Users can insert own data sources" ON data_sources
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own data sources" ON data_sources;
 CREATE POLICY "Users can update own data sources" ON data_sources
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own data sources" ON data_sources;
 CREATE POLICY "Users can delete own data sources" ON data_sources
     FOR DELETE USING (auth.uid() = user_id);
 
 -- KPI Metrics policies
+DROP POLICY IF EXISTS "Users can view own KPI metrics" ON kpi_metrics;
 CREATE POLICY "Users can view own KPI metrics" ON kpi_metrics
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own KPI metrics" ON kpi_metrics;
 CREATE POLICY "Users can insert own KPI metrics" ON kpi_metrics
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own KPI metrics" ON kpi_metrics;
 CREATE POLICY "Users can update own KPI metrics" ON kpi_metrics
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own KPI metrics" ON kpi_metrics;
 CREATE POLICY "Users can delete own KPI metrics" ON kpi_metrics
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Queries policies
+DROP POLICY IF EXISTS "Users can view own queries" ON queries;
 CREATE POLICY "Users can view own queries" ON queries
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own queries" ON queries;
 CREATE POLICY "Users can insert own queries" ON queries
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
 -- Insights policies
+DROP POLICY IF EXISTS "Users can view own insights" ON insights;
 CREATE POLICY "Users can view own insights" ON insights
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own insights" ON insights;
 CREATE POLICY "Users can insert own insights" ON insights
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own insights" ON insights;
 CREATE POLICY "Users can update own insights" ON insights
     FOR UPDATE USING (auth.uid() = user_id);
 
 -- Dashboards policies
+DROP POLICY IF EXISTS "Users can view own dashboards" ON dashboards;
 CREATE POLICY "Users can view own dashboards" ON dashboards
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own dashboards" ON dashboards;
 CREATE POLICY "Users can insert own dashboards" ON dashboards
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own dashboards" ON dashboards;
 CREATE POLICY "Users can update own dashboards" ON dashboards
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own dashboards" ON dashboards;
 CREATE POLICY "Users can delete own dashboards" ON dashboards
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Services policies
+DROP POLICY IF EXISTS "Users can view own services" ON services;
 CREATE POLICY "Users can view own services" ON services
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own services" ON services;
 CREATE POLICY "Users can insert own services" ON services
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own services" ON services;
 CREATE POLICY "Users can update own services" ON services
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own services" ON services;
 CREATE POLICY "Users can delete own services" ON services
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Websites policies
+DROP POLICY IF EXISTS "Users can view own websites" ON websites;
 CREATE POLICY "Users can view own websites" ON websites
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own websites" ON websites;
 CREATE POLICY "Users can insert own websites" ON websites
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own websites" ON websites;
 CREATE POLICY "Users can update own websites" ON websites
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own websites" ON websites;
 CREATE POLICY "Users can delete own websites" ON websites
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Marketing Campaigns policies
+DROP POLICY IF EXISTS "Users can view own campaigns" ON marketing_campaigns;
 CREATE POLICY "Users can view own campaigns" ON marketing_campaigns
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own campaigns" ON marketing_campaigns;
 CREATE POLICY "Users can insert own campaigns" ON marketing_campaigns
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own campaigns" ON marketing_campaigns;
 CREATE POLICY "Users can update own campaigns" ON marketing_campaigns
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own campaigns" ON marketing_campaigns;
 CREATE POLICY "Users can delete own campaigns" ON marketing_campaigns
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Marketing Contacts policies
+DROP POLICY IF EXISTS "Users can view own marketing contacts" ON marketing_contacts;
 CREATE POLICY "Users can view own marketing contacts" ON marketing_contacts
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own marketing contacts" ON marketing_contacts;
 CREATE POLICY "Users can insert own marketing contacts" ON marketing_contacts
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own marketing contacts" ON marketing_contacts;
 CREATE POLICY "Users can update own marketing contacts" ON marketing_contacts
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own marketing contacts" ON marketing_contacts;
 CREATE POLICY "Users can delete own marketing contacts" ON marketing_contacts
     FOR DELETE USING (auth.uid() = user_id);
 
 -- AI Conversations policies
+DROP POLICY IF EXISTS "Users can view own conversations" ON ai_conversations;
 CREATE POLICY "Users can view own conversations" ON ai_conversations
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own conversations" ON ai_conversations;
 CREATE POLICY "Users can insert own conversations" ON ai_conversations
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own conversations" ON ai_conversations;
 CREATE POLICY "Users can update own conversations" ON ai_conversations
     FOR UPDATE USING (auth.uid() = user_id);
 
 -- CRM Contacts policies
+DROP POLICY IF EXISTS "Users can view own CRM contacts" ON crm_contacts;
 CREATE POLICY "Users can view own CRM contacts" ON crm_contacts
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own CRM contacts" ON crm_contacts;
 CREATE POLICY "Users can insert own CRM contacts" ON crm_contacts
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own CRM contacts" ON crm_contacts;
 CREATE POLICY "Users can update own CRM contacts" ON crm_contacts
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own CRM contacts" ON crm_contacts;
 CREATE POLICY "Users can delete own CRM contacts" ON crm_contacts
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Branding Projects policies
+DROP POLICY IF EXISTS "Users can view own branding projects" ON branding_projects;
 CREATE POLICY "Users can view own branding projects" ON branding_projects
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own branding projects" ON branding_projects;
 CREATE POLICY "Users can insert own branding projects" ON branding_projects
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own branding projects" ON branding_projects;
 CREATE POLICY "Users can update own branding projects" ON branding_projects
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own branding projects" ON branding_projects;
 CREATE POLICY "Users can delete own branding projects" ON branding_projects
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Vulnerability Assessments policies
+DROP POLICY IF EXISTS "Users can view own assessments" ON vulnerability_assessments;
 CREATE POLICY "Users can view own assessments" ON vulnerability_assessments
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own assessments" ON vulnerability_assessments;
 CREATE POLICY "Users can insert own assessments" ON vulnerability_assessments
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own assessments" ON vulnerability_assessments;
 CREATE POLICY "Users can update own assessments" ON vulnerability_assessments
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own assessments" ON vulnerability_assessments;
 CREATE POLICY "Users can delete own assessments" ON vulnerability_assessments
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Mobile Apps policies
+DROP POLICY IF EXISTS "Users can view own mobile apps" ON mobile_apps;
 CREATE POLICY "Users can view own mobile apps" ON mobile_apps
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own mobile apps" ON mobile_apps;
 CREATE POLICY "Users can insert own mobile apps" ON mobile_apps
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own mobile apps" ON mobile_apps;
 CREATE POLICY "Users can update own mobile apps" ON mobile_apps
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own mobile apps" ON mobile_apps;
 CREATE POLICY "Users can delete own mobile apps" ON mobile_apps
     FOR DELETE USING (auth.uid() = user_id);
 
 -- Google Maps Listings policies
+DROP POLICY IF EXISTS "Users can view own listings" ON google_maps_listings;
 CREATE POLICY "Users can view own listings" ON google_maps_listings
     FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert own listings" ON google_maps_listings;
 CREATE POLICY "Users can insert own listings" ON google_maps_listings
     FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update own listings" ON google_maps_listings;
 CREATE POLICY "Users can update own listings" ON google_maps_listings
     FOR UPDATE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete own listings" ON google_maps_listings;
 CREATE POLICY "Users can delete own listings" ON google_maps_listings
     FOR DELETE USING (auth.uid() = user_id);
 
@@ -682,44 +740,58 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Apply updated_at trigger to all tables
+DROP TRIGGER IF EXISTS update_users_updated_at ON users;
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_data_sources_updated_at ON data_sources;
 CREATE TRIGGER update_data_sources_updated_at BEFORE UPDATE ON data_sources
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_kpi_metrics_updated_at ON kpi_metrics;
 CREATE TRIGGER update_kpi_metrics_updated_at BEFORE UPDATE ON kpi_metrics
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_dashboards_updated_at ON dashboards;
 CREATE TRIGGER update_dashboards_updated_at BEFORE UPDATE ON dashboards
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_services_updated_at ON services;
 CREATE TRIGGER update_services_updated_at BEFORE UPDATE ON services
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_websites_updated_at ON websites;
 CREATE TRIGGER update_websites_updated_at BEFORE UPDATE ON websites
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_marketing_campaigns_updated_at ON marketing_campaigns;
 CREATE TRIGGER update_marketing_campaigns_updated_at BEFORE UPDATE ON marketing_campaigns
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_marketing_contacts_updated_at ON marketing_contacts;
 CREATE TRIGGER update_marketing_contacts_updated_at BEFORE UPDATE ON marketing_contacts
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_ai_conversations_updated_at ON ai_conversations;
 CREATE TRIGGER update_ai_conversations_updated_at BEFORE UPDATE ON ai_conversations
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_crm_contacts_updated_at ON crm_contacts;
 CREATE TRIGGER update_crm_contacts_updated_at BEFORE UPDATE ON crm_contacts
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_branding_projects_updated_at ON branding_projects;
 CREATE TRIGGER update_branding_projects_updated_at BEFORE UPDATE ON branding_projects
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_vulnerability_assessments_updated_at ON vulnerability_assessments;
 CREATE TRIGGER update_vulnerability_assessments_updated_at BEFORE UPDATE ON vulnerability_assessments
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_mobile_apps_updated_at ON mobile_apps;
 CREATE TRIGGER update_mobile_apps_updated_at BEFORE UPDATE ON mobile_apps
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+DROP TRIGGER IF EXISTS update_google_maps_listings_updated_at ON google_maps_listings;
 CREATE TRIGGER update_google_maps_listings_updated_at BEFORE UPDATE ON google_maps_listings
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

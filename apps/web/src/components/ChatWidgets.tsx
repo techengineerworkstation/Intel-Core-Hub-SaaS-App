@@ -11,6 +11,7 @@ import {
   GlobeAltIcon,
 } from '@heroicons/react/24/outline'
 import { clsx } from 'clsx'
+import { groqChat } from '../lib/groq'
 
 interface ChatWidgetProps {
   type: 'whatsapp' | 'telegram' | 'groq'
@@ -77,13 +78,8 @@ export const ChatWidget = ({ type, position = 'bottom-right' }: ChatWidgetProps)
     // Simulate API response
     if (type === 'groq') {
       try {
-        const response = await fetch('/api/groq-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: userMessage.content, history: messages }),
-        })
-        const data = await response.json()
-        setMessages(prev => [...prev, { role: 'assistant', content: data.response, time: new Date() }])
+        const reply = await groqChat(userMessage.content, messages)
+        setMessages(prev => [...prev, { role: 'assistant', content: reply, time: new Date() }])
       } catch {
         setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I\'m having trouble connecting. Please try again.', time: new Date() }])
       }

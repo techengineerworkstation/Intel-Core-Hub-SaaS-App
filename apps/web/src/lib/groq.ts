@@ -1,8 +1,10 @@
 import { SYSTEM_PROMPTS } from './prompts'
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || ''
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const MODEL = 'llama-3.3-70b-versatile'
+// AI is served by our own Cloudflare Worker (workers/ai-proxy), which fronts
+// Cloudflare Workers AI. The Worker exposes an OpenAI-compatible protocol, so
+// this module is provider-agnostic and no Cloudflare token ships in the bundle.
+const AI_API_URL = (import.meta.env.VITE_CLOUDFLARE_AI_URL || '').replace(/\/+$/, '')
+const MODEL = '@cf/meta/llama-3.3-70b-instruct'
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -35,14 +37,13 @@ export interface ScanResult {
 }
 
 async function groqRequest(messages: ChatMessage[], temperature = 0.7): Promise<string> {
-  if (!GROQ_API_KEY) throw new Error('Groq API key not configured')
+  if (!AI_API_URL) {
+    throw new Error('Cloudflare AI endpoint not configured (VITE_CLOUDFLARE_AI_URL)')
+  }
 
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetch(`${AI_API_URL}/`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${GROQ_API_KEY}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
       messages,
@@ -53,11 +54,11 @@ async function groqRequest(messages: ChatMessage[], temperature = 0.7): Promise<
 
   if (!response.ok) {
     const err = await response.text()
-    throw new Error(`Groq API error: ${err}`)
+    throw new Error(`AI request failed: ${err}`)
   }
 
   const data = await response.json()
-  return data.choices[0]?.message?.content || ''
+  return data.choices?.[0]?.message?.content || ''
 }
 
 export async function groqChat(
@@ -78,7 +79,9 @@ export async function groqChatStream(
   onChunk: (chunk: string) => void,
   onDone: (fullText: string) => void,
 ): Promise<void> {
-  if (!GROQ_API_KEY) throw new Error('Groq API key not configured')
+  if (!AI_API_URL) {
+    throw new Error('Cloudflare AI endpoint not configured (VITE_CLOUDFLARE_AI_URL)')
+  }
 
   const messages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPTS.chat },
@@ -86,12 +89,9 @@ export async function groqChatStream(
     { role: 'user', content: userMessage },
   ]
 
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetch(`${AI_API_URL}/`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${GROQ_API_KEY}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
       messages,
@@ -103,7 +103,7 @@ export async function groqChatStream(
 
   if (!response.ok) {
     const err = await response.text()
-    throw new Error(`Groq API error: ${err}`)
+    throw new Error(`AI request failed: ${err}`)
   }
 
   const reader = response.body?.getReader()

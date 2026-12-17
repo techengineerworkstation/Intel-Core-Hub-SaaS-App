@@ -1,0 +1,12 @@
+name = "intelcore-ai"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Native Workers AI binding — the Cloudflare API token never appears in code.
+[ai]
+binding = "AI"
+
+# Comma-separated list of browser origins allowed to call this worker.
+[vars]
+ALLOWED_ORIGINS = "https://intelcorehub.sbs,https://intelcore-enterprise-intelligence.vercel.app,http://localhost:3000,http://localhost:5173"
+MODEL = "@cf/meta/llama-3.3-70b-instruct"
