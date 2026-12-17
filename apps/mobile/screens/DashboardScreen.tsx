@@ -12,7 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { supabase } from '../lib/supabase'
-import { generateInsights, type InsightData } from '../lib/groq'
+import { generateInsights, type InsightData } from '../lib/ai'
 
 const kpiData = [
   { id: 1, name: 'Revenue', value: '$42.8K', change: '+8.3%', trend: 'up' as const, color: '#0c90e9' },

@@ -36,7 +36,7 @@ export interface ScanResult {
   summary: string
 }
 
-async function groqRequest(messages: ChatMessage[], temperature = 0.7): Promise<string> {
+async function aiRequest(messages: ChatMessage[], temperature = 0.7): Promise<string> {
   if (!AI_API_URL) {
     throw new Error('Cloudflare AI endpoint not configured (VITE_CLOUDFLARE_AI_URL)')
   }
@@ -61,7 +61,7 @@ async function groqRequest(messages: ChatMessage[], temperature = 0.7): Promise<
   return data.choices?.[0]?.message?.content || ''
 }
 
-export async function groqChat(
+export async function aiChat(
   userMessage: string,
   conversationHistory: ChatMessage[] = [],
 ): Promise<string> {
@@ -70,10 +70,10 @@ export async function groqChat(
     ...conversationHistory,
     { role: 'user', content: userMessage },
   ]
-  return groqRequest(messages)
+  return aiRequest(messages)
 }
 
-export async function groqChatStream(
+export async function aiChatStream(
   userMessage: string,
   conversationHistory: ChatMessage[] = [],
   onChunk: (chunk: string) => void,
@@ -143,7 +143,7 @@ export async function generateInsights(dashboardContext: string): Promise<Insigh
     { role: 'system', content: SYSTEM_PROMPTS.insights },
     { role: 'user', content: `Generate 3 actionable insights from this business data:\n\n${dashboardContext}` },
   ]
-  const response = await groqRequest(messages, 0.5)
+  const response = await aiRequest(messages, 0.5)
   try {
     return JSON.parse(response)
   } catch {
@@ -160,7 +160,7 @@ export async function generateCRMSuggestion(contactData: string): Promise<CRMSug
     { role: 'system', content: SYSTEM_PROMPTS.crm },
     { role: 'user', content: `Analyze this contact/deal and provide suggestions:\n\n${contactData}` },
   ]
-  const response = await groqRequest(messages, 0.5)
+  const response = await aiRequest(messages, 0.5)
   try {
     return JSON.parse(response)
   } catch {
@@ -185,7 +185,7 @@ export async function generateMarketingContent(
     { role: 'system', content: SYSTEM_PROMPTS.marketing },
     { role: 'user', content: `${actionPrompts[action]}\n\nContext: ${context}` },
   ]
-  const response = await groqRequest(messages, 0.7)
+  const response = await aiRequest(messages, 0.7)
   try {
     return JSON.parse(response)
   } catch {
@@ -201,7 +201,7 @@ export async function analyzeVulnerability(vulnData: string): Promise<SecurityAn
     { role: 'system', content: SYSTEM_PROMPTS.security },
     { role: 'user', content: `Analyze this vulnerability:\n\n${vulnData}` },
   ]
-  const response = await groqRequest(messages, 0.3)
+  const response = await aiRequest(messages, 0.3)
   try {
     return JSON.parse(response)
   } catch {
@@ -219,7 +219,7 @@ export async function runSecurityScan(target: string, scanType: string): Promise
     { role: 'system', content: SYSTEM_PROMPTS.scan },
     { role: 'user', content: `Run a ${scanType} scan on target: ${target}. Generate realistic findings with severity levels, affected components, and remediation guidance.` },
   ]
-  const response = await groqRequest(messages, 0.4)
+  const response = await aiRequest(messages, 0.4)
   try {
     return JSON.parse(response)
   } catch {

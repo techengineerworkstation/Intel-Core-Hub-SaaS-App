@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { generateMarketingContent } from '../lib/groq'
+import { generateMarketingContent } from '../lib/ai'
 
 interface Campaign {
   id: string

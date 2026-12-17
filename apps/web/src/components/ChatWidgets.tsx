@@ -11,10 +11,10 @@ import {
   GlobeAltIcon,
 } from '@heroicons/react/24/outline'
 import { clsx } from 'clsx'
-import { groqChat } from '../lib/groq'
+import { aiChat } from '../lib/ai'
 
 interface ChatWidgetProps {
-  type: 'whatsapp' | 'telegram' | 'groq'
+  type: 'whatsapp' | 'telegram' | 'ai'
   position?: 'bottom-right' | 'bottom-left'
 }
 
@@ -33,12 +33,12 @@ const widgetConfigs = {
     bgColor: 'bg-blue-500',
     message: 'Welcome! Ask us anything.',
   },
-  groq: {
-    name: 'AI Assistant (Groq)',
+  ai: {
+    name: 'AI Assistant',
     icon: CpuChipIcon,
     color: '#F59E0B',
     bgColor: 'bg-amber-500',
-    message: 'I\'m your AI assistant powered by Groq. How can I help?',
+    message: 'I\'m your AI assistant powered by Cloudflare Workers AI. How can I help?',
   },
 }
 
@@ -76,9 +76,9 @@ export const ChatWidget = ({ type, position = 'bottom-right' }: ChatWidgetProps)
     setIsTyping(true)
 
     // Simulate API response
-    if (type === 'groq') {
+    if (type === 'ai') {
       try {
-        const reply = await groqChat(userMessage.content, messages)
+        const reply = await aiChat(userMessage.content, messages)
         setMessages(prev => [...prev, { role: 'assistant', content: reply, time: new Date() }])
       } catch {
         setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I\'m having trouble connecting. Please try again.', time: new Date() }])
@@ -213,7 +213,7 @@ export const ChatWidgets = () => {
     <>
       <ChatWidget type="whatsapp" position="bottom-right" />
       <ChatWidget type="telegram" position="bottom-left" />
-      <ChatWidget type="groq" position="bottom-right" />
+      <ChatWidget type="ai" position="bottom-right" />
     </>
   )
 }

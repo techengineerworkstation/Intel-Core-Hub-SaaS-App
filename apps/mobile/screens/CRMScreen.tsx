@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { generateCRMSuggestion } from '../lib/groq'
+import { generateCRMSuggestion } from '../lib/ai'
 
 interface CRMContact {
   id: string

@@ -49,3 +49,6 @@ web-build/
 # Supabase
 supabase/.temp/
 .vercel
+.env*
+!.env.example
+!.env.sample

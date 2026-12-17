@@ -21,9 +21,19 @@ export const AuthScreen = ({ navigation }: any) => {
   const [fullName, setFullName] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
+  const ALLOWED_EMAIL = 'engribecpo@gmail.com'
+
   const handleSubmit = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields')
+      return
+    }
+
+    if (email.trim().toLowerCase() !== ALLOWED_EMAIL) {
+      Alert.alert(
+        'Access restricted',
+        'Only engribecpo@gmail.com can sign up or sign in.',
+      )
       return
     }
 

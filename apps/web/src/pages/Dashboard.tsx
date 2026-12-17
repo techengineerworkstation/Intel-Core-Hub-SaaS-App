@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowUpIcon,
@@ -13,8 +13,10 @@ import {
 import { Card } from '../components/ui/Card'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
+import { DataUpload } from '../components/DataUpload'
+import { KpiCharts } from '../components/KpiCharts'
 import { useAppStore } from '../store/useAppStore'
-import { generateInsights, type InsightData } from '../lib/groq'
+import { generateInsights, type InsightData } from '../lib/ai'
 import { supabase } from '../lib/supabase'
 import { clsx } from 'clsx'
 
@@ -130,6 +132,23 @@ export const Dashboard = () => {
     return `₦${value.toLocaleString()}`
   }
 
+  // Time series + row counts recorded by the most recent file import.
+  const { timeSeries, dateColumn, rowCount } = useMemo(() => {
+    const configured = dataSources
+      .map((source) => source?.connection_config || {})
+      .filter((config) => Array.isArray(config.timeSeries) && config.timeSeries.length > 0)
+
+    const latest = configured[0]
+    return {
+      timeSeries: (latest?.timeSeries || []) as any[],
+      dateColumn: (latest?.dateColumn as string) || null,
+      rowCount: dataSources.reduce(
+        (total, source) => total + (source?.connection_config?.rowCount || 0),
+        0,
+      ),
+    }
+  }, [dataSources])
+
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Welcome Header */}
@@ -140,6 +159,11 @@ export const Dashboard = () => {
         <p className="text-metallic-500 mt-1">
           Your business figures appear here once you upload your company data to any of the services or fields.
         </p>
+      </motion.div>
+
+      {/* Company data upload — available to every paying customer */}
+      <motion.div variants={item}>
+        <DataUpload onImported={() => void fetchDashboardData()} />
       </motion.div>
 
       {/* Empty state - no company data uploaded yet */}
@@ -226,6 +250,18 @@ export const Dashboard = () => {
               </Card>
             )}
           </motion.div>
+
+          {/* Charts & report generated from the uploaded company data */}
+          {(kpis.length > 0 || timeSeries.length > 0) && (
+            <motion.div variants={item}>
+              <KpiCharts
+                kpis={kpis}
+                timeSeries={timeSeries}
+                dateColumn={dateColumn}
+                rowCount={rowCount}
+              />
+            </motion.div>
+          )}
 
           {/* AI Insights */}
           <motion.div variants={item}>

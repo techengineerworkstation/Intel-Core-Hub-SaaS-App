@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { groqChatStream } from '../lib/groq'
+import { aiChatStream } from '../lib/ai'
 
 interface Message {
   id: string
@@ -57,7 +57,7 @@ export const AIAssistantScreen = () => {
       }))
 
       let fullText = ''
-      await groqChatStream(
+      await aiChatStream(
         text.trim(),
         history,
         (chunk) => {
@@ -114,7 +114,7 @@ export const AIAssistantScreen = () => {
           </View>
           <View>
             <Text style={styles.headerTitle}>AI Assistant</Text>
-            <Text style={styles.headerSubtitle}>Powered by Groq</Text>
+            <Text style={styles.headerSubtitle}>Powered by Cloudflare Workers AI</Text>
           </View>
         </View>
         <View style={styles.statusDot} />

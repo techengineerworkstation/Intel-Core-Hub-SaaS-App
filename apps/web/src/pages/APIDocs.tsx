@@ -61,7 +61,7 @@ console.log(dashboard.kpis);
 // Send a message to the AI assistant
 const response = await client.ai.chat({
   message: 'Show me Q4 revenue trends',
-  model: 'groq-llama-3'
+  model: '@cf/meta/llama-3.3-70b-instruct'
 });
 console.log(response.content);`
 

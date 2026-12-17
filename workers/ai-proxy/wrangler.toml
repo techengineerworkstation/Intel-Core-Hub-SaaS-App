@@ -9,4 +9,4 @@ binding = "AI"
 # Comma-separated list of browser origins allowed to call this worker.
 [vars]
 ALLOWED_ORIGINS = "https://intelcorehub.sbs,https://intelcore-enterprise-intelligence.vercel.app,http://localhost:3000,http://localhost:5173"
-MODEL = "@cf/meta/llama-3.3-70b-instruct"
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"

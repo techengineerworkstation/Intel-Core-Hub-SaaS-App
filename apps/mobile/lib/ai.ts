@@ -1,6 +1,8 @@
-const GROQ_API_KEY = process.env.EXPO_PUBLIC_GROQ_API_KEY || ''
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const MODEL = 'llama-3.3-70b-versatile'
+// AI is served by our own Cloudflare Worker (workers/ai-proxy), which fronts
+// Cloudflare Workers AI. The Worker exposes an OpenAI-compatible protocol, so
+// no Cloudflare token ships in the app bundle.
+const AI_API_URL = (process.env.EXPO_PUBLIC_CLOUDFLARE_AI_URL || '').replace(/\/+$/, '')
+const MODEL = '@cf/meta/llama-3.3-70b-instruct'
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -18,7 +20,7 @@ const SYSTEM_PROMPTS = {
 - Vulnerability Assessment (security scanning, penetration testing)
 - Mobile App Development (iOS, Android, cross-platform)
 - Google Maps Visibility (local SEO, business profile optimization)
-Be professional, helpful, and concise. If asked about pricing, mention the three tiers: Starter ($29/mo), Professional ($79/mo), Enterprise ($199/mo).`,
+Be professional, helpful, and concise. If asked about pricing, mention the three tiers in both currencies: Starter (₦300,000 / $218 per month), Professional (₦500,000 / $363 per month), Enterprise (₦1,000,000 / $726 per month). Customers choose Naira or USD at checkout; payments are processed via Paystack.`,
 
   insights: `You are a business analytics AI for IntelCore. Given dashboard data, generate exactly 3 actionable business insights. Each insight should have:
 - title: A short, clear title (max 5 words)
@@ -65,15 +67,14 @@ export interface SecurityAnalysis {
   businessImpact: string
 }
 
-async function groqRequest(messages: ChatMessage[], temperature = 0.7): Promise<string> {
-  if (!GROQ_API_KEY) throw new Error('Groq API key not configured')
+async function aiRequest(messages: ChatMessage[], temperature = 0.7): Promise<string> {
+  if (!AI_API_URL) {
+    throw new Error('Cloudflare AI endpoint not configured (EXPO_PUBLIC_CLOUDFLARE_AI_URL)')
+  }
 
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetch(`${AI_API_URL}/`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${GROQ_API_KEY}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
       messages,
@@ -84,14 +85,14 @@ async function groqRequest(messages: ChatMessage[], temperature = 0.7): Promise<
 
   if (!response.ok) {
     const err = await response.text()
-    throw new Error(`Groq API error: ${err}`)
+    throw new Error(`AI request failed: ${err}`)
   }
 
   const data = await response.json()
-  return data.choices[0]?.message?.content || ''
+  return data.choices?.[0]?.message?.content || ''
 }
 
-export async function groqChat(
+export async function aiChat(
   userMessage: string,
   conversationHistory: ChatMessage[] = [],
 ): Promise<string> {
@@ -100,16 +101,18 @@ export async function groqChat(
     ...conversationHistory,
     { role: 'user', content: userMessage },
   ]
-  return groqRequest(messages)
+  return aiRequest(messages)
 }
 
-export async function groqChatStream(
+export async function aiChatStream(
   userMessage: string,
   conversationHistory: ChatMessage[] = [],
   onChunk: (chunk: string) => void,
   onDone: (fullText: string) => void,
 ): Promise<void> {
-  if (!GROQ_API_KEY) throw new Error('Groq API key not configured')
+  if (!AI_API_URL) {
+    throw new Error('Cloudflare AI endpoint not configured (EXPO_PUBLIC_CLOUDFLARE_AI_URL)')
+  }
 
   const messages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPTS.chat },
@@ -117,12 +120,9 @@ export async function groqChatStream(
     { role: 'user', content: userMessage },
   ]
 
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetch(`${AI_API_URL}/`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${GROQ_API_KEY}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
       messages,
@@ -134,7 +134,7 @@ export async function groqChatStream(
 
   if (!response.ok) {
     const err = await response.text()
-    throw new Error(`Groq API error: ${err}`)
+    throw new Error(`AI request failed: ${err}`)
   }
 
   const reader = response.body?.getReader()
@@ -172,7 +172,7 @@ export async function generateInsights(dashboardContext: string): Promise<Insigh
     { role: 'system', content: SYSTEM_PROMPTS.insights },
     { role: 'user', content: `Generate 3 actionable insights from this business data:\n\n${dashboardContext}` },
   ]
-  const response = await groqRequest(messages, 0.5)
+  const response = await aiRequest(messages, 0.5)
   try {
     return JSON.parse(response)
   } catch {
@@ -189,7 +189,7 @@ export async function generateCRMSuggestion(contactData: string): Promise<CRMSug
     { role: 'system', content: SYSTEM_PROMPTS.crm },
     { role: 'user', content: `Analyze this contact/deal and provide suggestions:\n\n${contactData}` },
   ]
-  const response = await groqRequest(messages, 0.5)
+  const response = await aiRequest(messages, 0.5)
   try {
     return JSON.parse(response)
   } catch {
@@ -214,7 +214,7 @@ export async function generateMarketingContent(
     { role: 'system', content: SYSTEM_PROMPTS.marketing },
     { role: 'user', content: `${actionPrompts[action]}\n\nContext: ${context}` },
   ]
-  const response = await groqRequest(messages, 0.7)
+  const response = await aiRequest(messages, 0.7)
   try {
     return JSON.parse(response)
   } catch {
@@ -230,7 +230,7 @@ export async function analyzeVulnerability(vulnData: string): Promise<SecurityAn
     { role: 'system', content: SYSTEM_PROMPTS.security },
     { role: 'user', content: `Analyze this vulnerability:\n\n${vulnData}` },
   ]
-  const response = await groqRequest(messages, 0.3)
+  const response = await aiRequest(messages, 0.3)
   try {
     return JSON.parse(response)
   } catch {

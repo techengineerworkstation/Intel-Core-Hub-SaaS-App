@@ -21,66 +21,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import { supabase } from '../lib/supabase'
 import { Footer } from '../components/layout/Footer'
+import { CurrencyToggle } from '../components/ui/CurrencyToggle'
+import { PLANS, useCurrency, planPrice, formatMoney, type PlanId } from '../lib/pricing'
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.06 } } }
 const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } } }
 
-const plans = [
-  {
-    name: 'Starter',
-    price: '₦300,000',
-    period: '/month',
-    description: 'Perfect for small businesses getting started',
-    features: [
-      'Enterprise Intelligence Dashboard',
-      'KPI Tracking & AI Insights',
-      'Up to 5 Data Sources',
-      'Email Marketing (1,000 contacts)',
-      'Basic CRM (500 contacts)',
-      'Email Support',
-    ],
-    cta: 'Start Now',
-    popular: false,
-  },
-  {
-    name: 'Pro',
-    price: '₦500,000',
-    period: '/month',
-    description: 'For growing businesses that need more power',
-    features: [
-      'Everything in Starter',
-      'Unlimited Data Sources',
-      'Advanced AI Analysis',
-      'Marketing Automation (WhatsApp, Telegram, Social)',
-      'Advanced CRM (10,000 contacts)',
-      'AI Chat & Voice Agent',
-      'Vulnerability Assessment (Monthly)',
-      'Google Maps Optimization',
-      'Priority Support',
-    ],
-    cta: 'Start Now',
-    popular: true,
-  },
-  {
-    name: 'Enterprise',
-    price: '₦1,000,000',
-    period: '/month',
-    description: 'For large organizations with custom needs',
-    features: [
-      'Everything in Pro',
-      'Custom Integrations',
-      'Dedicated Account Manager',
-      'Mobile App Development',
-      'Web Design & Branding Services',
-      'Custom Vulnerability Scanning',
-      'SLA Guarantee',
-      'On-premise Deployment Option',
-      '24/7 Phone Support',
-    ],
-    cta: 'Start Now',
-    popular: false,
-  },
-]
 
 const features = [
   { icon: ChartBarIcon, title: 'Enterprise Intelligence', desc: 'Real-time KPI tracking, AI Assistance Engine Driven insights, and automated reporting from all your data sources.' },
@@ -126,12 +72,13 @@ function isAdminUser(email: string): boolean {
 export const LandingPage = () => {
   const { hasActiveSubscription, isAuthenticated } = useAppStore()
   const navigate = useNavigate()
+  const currency = useCurrency()
 
-  const handleSubscribe = (plan: string) => {
+  const handleSubscribe = (planId: PlanId) => {
     if (!isAuthenticated) {
       navigate('/auth')
     } else {
-      navigate(`/checkout?plan=${plan.toLowerCase()}`)
+      navigate(`/checkout?plan=${planId}`)
     }
   }
 
@@ -190,7 +137,7 @@ export const LandingPage = () => {
             </motion.p>
 
             <motion.div variants={item} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" className="w-full sm:w-auto px-8" onClick={() => handleSubscribe('Pro')}>
+              <Button size="lg" className="w-full sm:w-auto px-8" onClick={() => handleSubscribe('pro')}>
                 Start Now
                 <ArrowRightIcon className="w-5 h-5" />
               </Button>
@@ -334,10 +281,13 @@ export const LandingPage = () => {
             <p className="text-lg text-metallic-600 max-w-2xl mx-auto">
               Choose your plan and pay securely with Paystack to get instant access.
             </p>
+            <div className="mt-6 flex justify-center">
+              <CurrencyToggle />
+            </div>
           </AnimatedSection>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {plans.map((plan, index) => (
+            {PLANS.map((plan, index) => (
               <motion.div
                 key={plan.name}
                 initial={{ opacity: 0, y: 30 }}
@@ -358,7 +308,7 @@ export const LandingPage = () => {
                 <div className="mb-6">
                   <h3 className="text-xl font-semibold text-metallic-900">{plan.name}</h3>
                   <div className="flex items-baseline gap-1 mt-3">
-                    <span className="text-4xl font-bold text-metallic-900">{plan.price}</span>
+                    <span className="text-4xl font-bold text-metallic-900">{formatMoney(planPrice(plan, currency), currency)}</span>
                     <span className="text-metallic-500">{plan.period}</span>
                   </div>
                   <p className="text-metallic-600 text-sm mt-2">{plan.description}</p>
@@ -374,9 +324,9 @@ export const LandingPage = () => {
                 <Button
                   className="w-full"
                   variant={plan.popular ? 'primary' : 'secondary'}
-                  onClick={() => handleSubscribe(plan.name)}
+                  onClick={() => handleSubscribe(plan.id)}
                 >
-                  {plan.cta}
+                  Start Now
                 </Button>
               </motion.div>
             ))}
@@ -397,7 +347,7 @@ export const LandingPage = () => {
                   Join 10,000+ companies using IntelCore to unify their data, automate marketing, and secure their future.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <Button size="lg" className="w-full sm:w-auto bg-white text-primary-600 hover:bg-primary-50 px-8" onClick={() => handleSubscribe('Pro')}>
+                  <Button size="lg" className="w-full sm:w-auto bg-white text-primary-600 hover:bg-primary-50 px-8" onClick={() => handleSubscribe('pro')}>
                     Start Now
                     <ArrowRightIcon className="w-5 h-5" />
                   </Button>

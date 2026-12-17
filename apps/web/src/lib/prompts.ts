@@ -9,7 +9,7 @@ export const SYSTEM_PROMPTS = {
 - Vulnerability Assessment (security scanning, penetration testing)
 - Mobile App Development (iOS, Android, cross-platform)
 - Google Maps Visibility (local SEO, business profile optimization)
-Be professional, helpful, and concise. If asked about pricing, mention the three tiers: Starter (₦300,000/mo), Professional (₦500,000/mo), Enterprise (₦1,000,000/mo), payable via Paystack.`,
+Be professional, helpful, and concise. If asked about pricing, mention the three tiers in both currencies: Starter (₦300,000 / $218 per month), Professional (₦500,000 / $363 per month), Enterprise (₦1,000,000 / $726 per month). Customers choose Naira or USD at checkout; payments are processed via Paystack.`,
 
   insights: `You are a business analytics AI for IntelCore. Given dashboard data, generate exactly 3 actionable business insights. Each insight should have:
 - title: A short, clear title (max 5 words)

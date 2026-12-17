@@ -11,7 +11,7 @@ import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Badge } from '../components/ui/Badge'
-import { groqChatStream } from '../lib/groq'
+import { aiChatStream } from '../lib/ai'
 import { clsx } from 'clsx'
 
 const container = {
@@ -106,7 +106,7 @@ export const AIAssistant = () => {
         content: m.content,
       }))
 
-      await groqChatStream(
+      await aiChatStream(
         userMsg.content,
         history,
         (chunk) => {

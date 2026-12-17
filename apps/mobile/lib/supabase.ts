@@ -2,8 +2,11 @@ import { createClient } from '@supabase/supabase-js'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import 'react-native-url-polyfill/auto'
 
-const supabaseUrl = 'https://xncvbtkulhjdkuxdylam.supabase.co'
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhuY3ZidGt1bGhqZGt1eGR5bGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyODgwNDAsImV4cCI6MjA5MTg2NDA0MH0.QoTuxX_XH5efkVHCelgUcEwpG7PzNIeOwzi3T8CCMw8'
+const supabaseUrl =
+  process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://xncvbtkulhjdkuxdylam.supabase.co'
+// Publishable key (replaces the legacy anon JWT, which is retired early 2027).
+const supabaseAnonKey =
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_DLDqg67STOiG7lhQMlM_SQ_evR_wl_y'
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {

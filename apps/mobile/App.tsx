@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
-import { View, ActivityIndicator, StyleSheet, Text } from 'react-native'
+import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { supabase } from './lib/supabase'
 import { AuthScreen } from './screens/AuthScreen'
@@ -16,6 +16,8 @@ import { CRMScreen } from './screens/CRMScreen'
 import { MarketingScreen } from './screens/MarketingScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { VulnerabilityScreen } from './screens/VulnerabilityScreen'
+import { PlansScreen } from './screens/PlansScreen'
+import { loadCurrency } from './lib/pricing'
 
 const Stack = createNativeStackNavigator()
 const Tab = createBottomTabNavigator()
@@ -65,6 +67,7 @@ function MainTabs() {
 
 function MoreScreen({ navigation }: any) {
   const menuItems = [
+    { name: 'Plans & Pricing', icon: 'card', screen: 'Plans', color: '#8b5cf6' },
     { name: 'Marketing', icon: 'megaphone', screen: 'Marketing', color: '#22c55e' },
     { name: 'Security Scan', icon: 'shield-checkmark', screen: 'Vulnerability', color: '#ef4444' },
     { name: 'Profile', icon: 'person', screen: 'Profile', color: '#0c90e9' },
@@ -74,15 +77,17 @@ function MoreScreen({ navigation }: any) {
     <View style={{ flex: 1, backgroundColor: '#f8fafc', paddingTop: 60, paddingHorizontal: 16 }}>
       <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0f172a', marginBottom: 24 }}>More</Text>
       {menuItems.map((item) => (
-        <View key={item.name}>
-          <View
-            style={{
-              flexDirection: 'row', alignItems: 'center', backgroundColor: 'white',
-              borderRadius: 16, padding: 16, marginBottom: 12,
-              shadowColor: '#0c90e9', shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.08, shadowRadius: 8, elevation: 3,
-            }}
-          >
+        <TouchableOpacity
+          key={item.name}
+          activeOpacity={0.7}
+          onPress={() => navigation.navigate(item.screen)}
+          style={{
+            flexDirection: 'row', alignItems: 'center', backgroundColor: 'white',
+            borderRadius: 16, padding: 16, marginBottom: 12,
+            shadowColor: '#0c90e9', shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.08, shadowRadius: 8, elevation: 3,
+          }}
+        >
             <View style={{
               width: 44, height: 44, borderRadius: 12,
               backgroundColor: `${item.color}15`, justifyContent: 'center', alignItems: 'center', marginRight: 14,
@@ -91,8 +96,7 @@ function MoreScreen({ navigation }: any) {
             </View>
             <Text style={{ flex: 1, fontSize: 16, fontWeight: '500', color: '#0f172a' }}>{item.name}</Text>
             <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
-          </View>
-        </View>
+        </TouchableOpacity>
       ))}
     </View>
   )
@@ -103,6 +107,7 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   useEffect(() => {
+    void loadCurrency()
     checkSession()
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => { setIsAuthenticated(!!session) }
@@ -150,6 +155,7 @@ export default function App() {
               <Stack.Screen name="Marketing" component={MarketingScreen} />
               <Stack.Screen name="Vulnerability" component={VulnerabilityScreen} />
               <Stack.Screen name="Profile" component={ProfileScreen} />
+              <Stack.Screen name="Plans" component={PlansScreen} />
             </>
           )}
         </Stack.Navigator>

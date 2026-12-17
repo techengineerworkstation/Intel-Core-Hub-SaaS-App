@@ -3,77 +3,43 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 import { Button } from '../components/ui/Button'
+import { CurrencyToggle } from '../components/ui/CurrencyToggle'
 import { useAppStore } from '../store/useAppStore'
 import { supabase } from '../lib/supabase'
+import {
+  PLANS,
+  useCurrency,
+  planPrice,
+  formatMoney,
+  toSmallestUnit,
+  setCurrency,
+} from '../lib/pricing'
 
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || ''
-
-const plans = [
-  {
-    name: 'starter',
-    label: 'Starter',
-    price: 300000, // Naira
-    period: '/month',
-    currency: 'NGN',
-    features: [
-      'Enterprise Intelligence Dashboard',
-      'KPI Tracking & AI Insights',
-      'Up to 5 Data Sources',
-      'Email Marketing (1,000 contacts)',
-      'Basic CRM (500 contacts)',
-      'Email Support',
-    ],
-  },
-  {
-    name: 'pro',
-    label: 'Pro',
-    price: 500000, // Naira
-    period: '/month',
-    currency: 'NGN',
-    features: [
-      'Everything in Starter',
-      'Unlimited Data Sources',
-      'Advanced AI Analysis',
-      'Marketing Automation (WhatsApp, Telegram, Social)',
-      'Advanced CRM (10,000 contacts)',
-      'AI Chat & Voice Agent',
-      'Vulnerability Assessment (Monthly)',
-      'Google Maps Optimization',
-      'Priority Support',
-    ],
-  },
-  {
-    name: 'enterprise',
-    label: 'Enterprise',
-    price: 1000000, // Naira
-    period: '/month',
-    currency: 'NGN',
-    features: [
-      'Everything in Pro',
-      'Custom Integrations',
-      'Dedicated Account Manager',
-      'Mobile App Development',
-      'Web Design & Branding Services',
-      'Custom Vulnerability Scanning',
-      'SLA Guarantee',
-      'On-premise Deployment Option',
-      '24/7 Phone Support',
-    ],
-  },
-]
 
 export const Checkout = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { user, setSubscription } = useAppStore()
 
-  const initialPlan = (searchParams.get('plan') || 'pro') as 'starter' | 'pro' | 'enterprise'
+  const initialPlan = (searchParams.get('plan') || 'pro').toLowerCase() as
+    | 'starter'
+    | 'pro'
+    | 'enterprise'
   const [selectedPlan, setSelectedPlan] = useState<'starter' | 'pro' | 'enterprise'>(initialPlan)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
+  const currency = useCurrency()
 
-  const plan = plans.find((p) => p.name === selectedPlan) || plans[1]
+  const plan = PLANS.find((p) => p.id === selectedPlan) || PLANS[1]
+  const price = planPrice(plan, currency)
+
+  // Deep links (e.g. from the mobile app) can pass ?currency=USD.
+  const paramCurrency = searchParams.get('currency')
+  useEffect(() => {
+    if (paramCurrency === 'USD' || paramCurrency === 'NGN') setCurrency(paramCurrency)
+  }, [paramCurrency])
 
   useEffect(() => {
     if (!user) {
@@ -92,20 +58,20 @@ export const Checkout = () => {
     setLoading(true)
     setError('')
 
-    // Amount in kobo (Naira * 100)
-    const amountInKobo = plan.price * 100
+    // Paystack takes the smallest currency unit (kobo for NGN, cents for USD).
+    const amount = toSmallestUnit(price)
 
     const handler = (window as any).PaystackPop?.setup({
       key: PAYSTACK_PUBLIC_KEY,
       email: user.email || '',
-      amount: amountInKobo,
-      currency: 'NGN',
+      amount,
+      currency,
       plan: selectedPlan,
       metadata: {
         user_id: user.id,
         plan: selectedPlan,
-        amount: plan.price,
-        currency: 'NGN',
+        amount: price,
+        currency,
       },
       callback: async (response: any) => {
         // Payment successful on Paystack side. Now record subscription in Supabase.
@@ -117,8 +83,8 @@ export const Checkout = () => {
             provider: 'paystack',
             subscription_id: response.reference,
             customer_id: response.customer?.code || null,
-            amount: plan.price,
-            currency: 'NGN',
+            amount: price,
+            currency,
             current_period_start: new Date().toISOString(),
             current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           } as never)
@@ -160,7 +126,7 @@ export const Checkout = () => {
           </div>
           <h1 className="text-3xl font-bold text-metallic-900 mb-3">Welcome to IntelCore!</h1>
           <p className="text-metallic-600 mb-6">
-            Your <strong>{plan.label}</strong> subscription (₦{plan.price.toLocaleString()}) is now active. Redirecting to your dashboard...
+            Your <strong>{plan.name}</strong> subscription ({formatMoney(price, currency)}) is now active. Redirecting to your dashboard...
           </p>
           <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-500 rounded-full animate-spin mx-auto" />
         </motion.div>
@@ -174,6 +140,9 @@ export const Checkout = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-metallic-900 mb-2">Complete Your Subscription</h1>
           <p className="text-metallic-600">Pay securely with Paystack to activate your plan.</p>
+          <div className="mt-4 flex justify-center">
+            <CurrencyToggle />
+          </div>
           <button onClick={handleLogout} className="mt-3 text-sm text-metallic-400 hover:text-metallic-600 underline">
             Sign out and go back
           </button>
@@ -183,20 +152,21 @@ export const Checkout = () => {
           {/* Plan Selection */}
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-metallic-900 mb-4">Select Plan</h2>
-            {plans.map((p) => (
+            {PLANS.map((p) => (
               <button
-                key={p.name}
-                onClick={() => setSelectedPlan(p.name as 'starter' | 'pro' | 'enterprise')}
+                key={p.id}
+                onClick={() => setSelectedPlan(p.id)}
                 className={`w-full text-left p-5 rounded-xl border-2 transition-all ${
-                  selectedPlan === p.name
+                  selectedPlan === p.id
                     ? 'border-primary-500 bg-primary-50 shadow-md'
                     : 'border-metallic-200 bg-white hover:border-metallic-300'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold text-metallic-900">{p.label}</span>
+                  <span className="font-semibold text-metallic-900">{p.name}</span>
                   <span className="text-xl font-bold text-primary-600">
-                    ₦{p.price.toLocaleString()}<span className="text-sm font-normal text-metallic-500">{p.period}</span>
+                    {formatMoney(planPrice(p, currency), currency)}
+                    <span className="text-sm font-normal text-metallic-500">{p.period}</span>
                   </span>
                 </div>
                 <ul className="mt-3 space-y-1.5">
@@ -249,7 +219,7 @@ export const Checkout = () => {
                     Processing...
                   </span>
                 ) : (
-                  `Pay ₦${plan.price.toLocaleString()}/mo with Paystack`
+                  `Pay ${formatMoney(price, currency)}/mo with Paystack`
                 )}
               </Button>
             </div>
